@@ -15,6 +15,13 @@ Helping out with optical emission spectroscopy of low-temperature plasmas.
 
 ## Windows 11 ARM64
 
+Download `OES-Toolbox-Windows-ARM64-Setup.exe` from the
+[GitHub release](https://github.com/Morichill/OES-toolbox-ARM/releases/latest).
+The installer adds OES Toolbox to the Start menu and to **Settings → Apps →
+Installed apps**. It installs for the current user without administrator access.
+
+### Portable build
+
 Download `OES-toolbox-Windows-ARM64` from the artifacts of a successful run of
 the [Windows 11 ARM64 workflow](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml).
 Extract `OES-toolbox-Windows-ARM64.zip` and open `OES-toolbox.cmd` in the extracted
@@ -32,6 +39,9 @@ compiles PyERFA from source. From the repository root, run:
 The ZIP is written to `dist/`. Windows ARM64 uses Fastparquet for `.par` files
 and pandas' C parser for delimited text. Existing OES toolbox `.par` saves can
 be opened on Windows ARM64.
+
+To package the ZIP as an installer, run `./scripts/build-windows-installer.ps1`.
+It uses Inno Setup and writes the installer and its SHA-256 checksum to `dist/`.
 
 Powered by [owl](https://github.com/Julian-Held/owl), [Moose](https://github.com/AntoineTUE/Moose)/[MassiveOES](https://bitbucket.org/OES_muni/massiveoes), [astroquery](https://github.com/astropy/astroquery) and others.   
 

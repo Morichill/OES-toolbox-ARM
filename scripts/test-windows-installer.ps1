@@ -1,0 +1,38 @@
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$installer = Join-Path $repo 'dist/OES-Toolbox-Windows-ARM64-Setup.exe'
+$testDir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "OES Toolbox $([guid]::NewGuid().ToString('N'))")
+$app = Join-Path $testDir.FullName 'Application'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{BA76CBB0-A929-48F8-B78C-310CB47BFDAA}_is1'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'OES Toolbox.lnk'
+
+$options = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+$install = Start-Process -FilePath $installer -ArgumentList ($options + "/DIR=`"$app`"" + '/LANG=english') -PassThru -Wait -WindowStyle Hidden
+if ($install.ExitCode -ne 0) {
+    throw "Installing OES Toolbox failed with exit code $($install.ExitCode)."
+}
+
+try {
+    $registeredApp = Get-ItemProperty -LiteralPath $uninstallKey
+    $shell = New-Object -ComObject WScript.Shell
+    $link = $shell.CreateShortcut((Resolve-Path -LiteralPath $shortcut).Path)
+    if ($registeredApp.DisplayName -notlike 'OES Toolbox*' -or
+        $link.TargetPath -ne (Join-Path $app 'runtime/pythonw.exe') -or
+        $link.Arguments -ne ('"' + (Join-Path $app 'OES-toolbox.py') + '"')) {
+        throw 'Installation did not register the application and its Start menu shortcut.'
+    }
+
+    & (Join-Path $app 'runtime/python.exe') (Join-Path $repo 'tests/smoke_windows_arm64.py')
+} finally {
+    $uninstaller = Get-ChildItem -LiteralPath $app -Filter 'unins*.exe' | Select-Object -First 1
+    $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList $options -PassThru -Wait -WindowStyle Hidden
+    if ($uninstall.ExitCode -ne 0) {
+        throw "Uninstalling OES Toolbox failed with exit code $($uninstall.ExitCode)."
+    }
+    if ((Test-Path -LiteralPath (Join-Path $app 'runtime/pythonw.exe')) -or
+        (Test-Path -LiteralPath $shortcut) -or (Test-Path -LiteralPath $uninstallKey)) {
+        throw 'Uninstall left application files, the shortcut, or Windows registration behind.'
+    }
+}

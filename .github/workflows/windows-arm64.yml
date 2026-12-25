@@ -31,6 +31,18 @@ jobs:
         run: python -m pytest -q
       - name: Build and verify portable application
         run: ./scripts/build-windows-arm64.ps1
+      - name: Build installer
+        run: ./scripts/build-windows-installer.ps1
+      - name: Test installation and uninstallation
+        run: ./scripts/test-windows-installer.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OES-toolbox-Windows-ARM64-Installer
+          path: |
+            dist/OES-Toolbox-Windows-ARM64-Setup.exe
+            dist/OES-Toolbox-Windows-ARM64-Setup.exe.sha256
+          compression-level: 0
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: OES-toolbox-Windows-ARM64
