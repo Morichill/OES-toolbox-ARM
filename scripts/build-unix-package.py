@@ -94,7 +94,8 @@ Categories=Science;Education;
     (control / "control").write_text(f"""Package: oes-toolbox
 Version: {version}
 Architecture: {arch}
-Maintainer: OES Toolbox contributors <https://github.com/Morichill/OES-toolbox-ARM>
+Maintainer: OES Toolbox contributors <noreply@github.com>
+Homepage: https://github.com/Morichill/OES-toolbox-ARM
 Section: science
 Priority: optional
 Depends: libc6 (>= 2.39), libgl1, libegl1, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-xinerama0

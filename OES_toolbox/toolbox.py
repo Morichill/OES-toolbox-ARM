@@ -686,8 +686,9 @@ class Window(QMainWindow):
         event.accept()
 
 
-    def filetree_item(self, path, is_content=False, num=0, label="Scan"): # TODO: should really be a class
+    def filetree_item(self, path, is_content=False, num=0, label=None): # TODO: should really be a class
         path = Path(path)
+        label = tr("Scan") if label is None else label
         item = SpectrumTreeItem(path = path, label=f"{label} {num}", content_num=None, is_content=is_content)
         return item
     

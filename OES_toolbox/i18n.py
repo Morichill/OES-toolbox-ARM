@@ -52,6 +52,7 @@ def install_language(app, language=None):
     settings = QSettings("OES toolbox", "OES toolbox")
     requested = language or settings.value("language", "system", type=str)
     active = requested if requested in LANGUAGES else system_language()
+    QLocale.setDefault(QLocale(active) if requested in LANGUAGES else QLocale.system())
     # Keep Qt's standard dialog translations and the application catalog alive.
     for translator in getattr(app, "oes_translators", ()):
         app.removeTranslator(translator)

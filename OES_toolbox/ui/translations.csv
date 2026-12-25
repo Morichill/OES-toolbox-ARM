@@ -176,3 +176,63 @@ Width at half prominence [nm]|Ширина на половине выражен�
 Export peak list…|Экспорт списка пиков…|Peakliste exportieren…|Exporter la liste des pics…|ピーク一覧をエクスポート…|导出峰值列表…|匯出峰值列表…
 Tools|Инструменты|Werkzeuge|Outils|ツール|工具|工具
 Scan|Скан|Scan|Balayage|スキャン|扫描|掃描
+Plot Options|Параметры графика|Diagrammoptionen|Options du graphique|グラフの設定|图形选项|圖形選項
+ViewBox options|Параметры области графика|Optionen des Anzeigebereichs|Options de la zone d’affichage|表示領域の設定|绘图区选项|繪圖區選項
+View All|Показать всё|Alles anzeigen|Tout afficher|全体を表示|查看全部|檢視全部
+Mouse Mode|Режим мыши|Mausmodus|Mode souris|マウスモード|鼠标模式|滑鼠模式
+3 button|Три кнопки|Drei Tasten|Trois boutons|3 ボタン|三键|三鍵
+1 button|Одна кнопка|Eine Taste|Un bouton|1 ボタン|单键|單鍵
+axis|ось|Achse|axe|軸|轴|軸
+Link Axis:|Связать ось:|Achse verknüpfen:|Lier l’axe :|軸を連動：|关联坐标轴：|關聯座標軸：
+Auto|Авто|Automatisch|Automatique|自動|自动|自動
+Manual|Вручную|Manuell|Manuel|手動|手动|手動
+Invert Axis|Обратить ось|Achse umkehren|Inverser l’axe|軸を反転|反转坐标轴|反轉座標軸
+Mouse Enabled|Управлять мышью|Maussteuerung|Contrôle à la souris|マウス操作を有効化|启用鼠标操作|啟用滑鼠操作
+Visible Data Only|Только видимые данные|Nur sichtbare Daten|Données visibles uniquement|表示データのみ|仅可见数据|僅可見資料
+Auto Pan Only|Только автосдвиг|Nur automatisch verschieben|Défilement automatique seul|自動移動のみ|仅自动平移|僅自動平移
+Transforms|Преобразования|Transformationen|Transformations|変換|变换|變換
+Downsample|Прореживание|Unterabtastung|Sous-échantillonnage|ダウンサンプリング|降采样|降取樣
+Average|Усреднение|Mittelung|Moyennage|平均化|平均|平均
+Alpha|Прозрачность|Transparenz|Transparence|透明度|透明度|透明度
+Grid|Сетка|Gitternetz|Grille|グリッド|网格|網格
+Points|Точки|Punkte|Points|点|数据点|資料點
+Clip to View|Только видимая область|Auf Ansicht beschränken|Limiter à la zone visible|表示範囲に限定|裁剪到可视范围|裁剪到可視範圍
+Max Traces:|Максимум кривых:|Maximale Kurvenzahl:|Nombre maximal de courbes :|最大曲線数：|最大曲线数：|最大麴線數：
+Peak|По пикам|Extremwerte|Extrema|極値|极值|極值
+Forget hidden traces|Удалять скрытые кривые|Ausgeblendete Kurven verwerfen|Oublier les courbes masquées|非表示の曲線を破棄|丢弃隐藏曲线|丟棄隱藏曲線
+Mean|Среднее|Mittelwert|Moyenne|平均値|均值|均值
+Subsample|Выборка|Teilstichprobe|Échantillon réduit|間引き|抽样|抽樣
+Log X|Лог. X|Log X|Log X|対数 X|X 对数|X 對數
+Log Y|Лог. Y|Log Y|Log Y|対数 Y|Y 对数|Y 對數
+Power Spectrum (FFT)|Спектр мощности (БПФ)|Leistungsspektrum (FFT)|Spectre de puissance (FFT)|パワースペクトル（FFT）|功率谱（FFT）|功率譜（FFT）
+Subtract Mean|Вычесть среднее|Mittelwert abziehen|Soustraire la moyenne|平均値を差し引く|减去均值|減去均值
+Show X Grid|Сетка по X|X-Gitter anzeigen|Afficher la grille X|X グリッドを表示|显示 X 网格|顯示 X 網格
+Show Y Grid|Сетка по Y|Y-Gitter anzeigen|Afficher la grille Y|Y グリッドを表示|显示 Y 网格|顯示 Y 網格
+Opacity|Непрозрачность|Deckkraft|Opacité|不透明度|不透明度|不透明度
+Export...|Экспорт…|Exportieren…|Exporter…|エクスポート…|导出…|匯出…
+Item to export:|Элемент для экспорта:|Element für den Export:|Élément à exporter :|エクスポート対象：|要导出的项目：|要匯出的專案：
+Export format|Формат экспорта|Exportformat|Format d’exportation|エクスポート形式|导出格式|匯出格式
+Close|Закрыть|Schließen|Fermer|閉じる|关闭|關閉
+Copy|Копировать|Kopieren|Copier|コピー|复制|複製
+Entire Scene|Вся сцена|Ganze Szene|Scène entière|シーン全体|整个场景|整個場景
+Image File|Файл изображения|Bilddatei|Fichier image|画像ファイル|图像文件|影象檔案
+Scalable Vector Graphics|Векторная графика (SVG)|Skalierbare Vektorgrafik (SVG)|Image vectorielle (SVG)|ベクター画像（SVG）|可缩放矢量图形|可縮放向量圖形
+width|ширина|Breite|largeur|幅|宽度|寬度
+height|высота|Höhe|hauteur|高さ|高度|高度
+antialias|сглаживание|Kantenglättung|anticrénelage|アンチエイリアス|抗锯齿|抗鋸齒
+background|фон|Hintergrund|fond|背景|背景|背景
+scaling stroke|масштабирование обводки|Linienbreite mitskalieren|mise à l’échelle du trait|線幅を拡大縮小|缩放描边|縮放描邊
+Constrained|С ограничениями|Beschränkt|Contraint|制約付き|约束布局|約束佈局
+Tight|Плотная|Kompakt|Compact|詰める|紧凑布局|緊湊佈局
+filtered|после фильтрации|gefiltert|filtré|フィルター済み|已滤波|已濾波
+Fit T = {temperature} for {spectrum}|Подгонка T = {temperature} для {spectrum}|Fit T = {temperature} für {spectrum}|Ajustement T = {temperature} pour {spectrum}|{spectrum} のフィット T = {temperature}|{spectrum} 的拟合温度 T = {temperature}|{spectrum} 的擬合溫度 T = {temperature}
+<html><head/><body><p>Links this axis with another view. When linked, both views will display the same data range.</p></body></html>|<p>Связывает эту ось с другим графиком, чтобы диапазоны совпадали.</p>|<p>Verknüpft diese Achse mit einer anderen Ansicht, sodass beide denselben Datenbereich zeigen.</p>|<p>Lie cet axe à une autre vue pour afficher la même plage de données.</p>|<p>別のビューと軸を連動させ、同じデータ範囲を表示します。</p>|<p>将此轴与另一视图关联，使两者显示相同的数据范围。</p>|<p>將此軸與另一檢視關聯，使兩者顯示相同的資料範圍。</p>
+<html><head/><body><p>Percent of data to be visible when auto-scaling. It may be useful to decrease this value for data with spiky noise.</p></body></html>|<p>Доля данных для автомасштаба. При импульсном шуме значение можно уменьшить.</p>|<p>Sichtbarer Datenanteil bei automatischer Skalierung. Bei impulsartigem Rauschen kann ein geringerer Wert helfen.</p>|<p>Pourcentage de données visibles en mise à l’échelle automatique. Diminuez-le en présence de pics de bruit.</p>|<p>自動スケールで表示するデータの割合です。スパイクノイズがある場合は値を下げてください。</p>|<p>自动缩放时可见的数据比例。遇到尖峰噪声时可降低此值。</p>|<p>自動縮放時可見的資料比例。遇到尖峰噪聲時可降低此值。</p>
+<html><head/><body><p>Automatically resize this axis whenever the displayed data is changed.</p></body></html>|<p>Автоматически менять масштаб оси при изменении данных.</p>|<p>Achse bei Änderung der angezeigten Daten automatisch skalieren.</p>|<p>Ajuster automatiquement l’axe lorsque les données affichées changent.</p>|<p>表示データが変わると軸が自動調整されます。</p>|<p>显示数据变化时自动调整轴的范围。</p>|<p>顯示資料變化時自動調整軸的範圍。</p>
+<html><head/><body><p>Set the range for this axis manually. This disables automatic scaling. </p></body></html>|<p>Задать диапазон оси вручную и выключить автомасштаб.</p>|<p>Achsenbereich manuell festlegen und automatische Skalierung ausschalten.</p>|<p>Définir manuellement la plage de l’axe et désactiver l’échelle automatique.</p>|<p>軸範囲を手動で設定し、自動スケールを無効にします。</p>|<p>手动设置轴范围，并关闭自动缩放。</p>|<p>手動設定軸範圍，並關閉自動縮放。</p>
+<html><head/><body><p>Minimum value to display for this axis.</p></body></html>|<p>Минимальное отображаемое значение оси.</p>|<p>Kleinster angezeigter Achsenwert.</p>|<p>Valeur minimale affichée sur l’axe.</p>|<p>軸に表示する最小値です。</p>|<p>此轴上显示的最小值。</p>|<p>此軸上顯示的最小值。</p>
+<html><head/><body><p>Maximum value to display for this axis.</p></body></html>|<p>Максимальное отображаемое значение оси.</p>|<p>Größter angezeigter Achsenwert.</p>|<p>Valeur maximale affichée sur l’axe.</p>|<p>軸に表示する最大値です。</p>|<p>此轴上显示的最大值。</p>|<p>此軸上顯示的最大值。</p>
+<html><head/><body><p>Inverts the display of this axis. (+y points downward instead of upward)</p></body></html>|<p>Разворачивает направление оси, например положительные Y идут вниз.</p>|<p>Kehrt die Achsenrichtung um, sodass positive Y-Werte nach unten zeigen.</p>|<p>Inverse le sens de l’axe, par exemple Y positif vers le bas.</p>|<p>軸を反転します。Y 軸の場合、正方向が下になります。</p>|<p>反转轴的方向。例如 Y 轴正方向向下。</p>|<p>反轉軸的方向。例如 Y 軸正方向向下。</p>
+<html><head/><body><p>Enables mouse interaction (panning, scaling) for this axis.</p></body></html>|<p>Разрешает сдвиг и изменение масштаба оси мышью.</p>|<p>Erlaubt Verschieben und Skalieren der Achse per Maus.</p>|<p>Autorise le déplacement et le zoom sur cet axe à la souris.</p>|<p>マウスで軸の移動と拡大縮小ができるようにします。</p>|<p>允许使用鼠标平移和缩放此轴。</p>|<p>允許使用滑鼠平移和縮放此軸。</p>
+<html><head/><body><p>When checked, the axis will only auto-scale to data that is visible along the orthogonal axis.</p></body></html>|<p>Автомасштаб учитывает только видимые данные по другой оси.</p>|<p>Skaliert nur anhand der entlang der anderen Achse sichtbaren Daten.</p>|<p>Limite l’échelle automatique aux données visibles le long de l’autre axe.</p>|<p>直交する軸で表示中のデータだけを自動スケールに使用します。</p>|<p>自动缩放时仅考虑垂直轴方向上可见的数据。</p>|<p>自動縮放時僅考慮垂直軸方向上可見的資料。</p>
+<html><head/><body><p>When checked, the axis will automatically pan to center on the current data, but the scale along this axis will not change.</p></body></html>|<p>Автоматически центрирует данные, сохраняя масштаб оси.</p>|<p>Zentriert automatisch auf die Daten und behält den Maßstab bei.</p>|<p>Centre automatiquement les données en conservant l’échelle.</p>|<p>軸の縮尺を保ったまま、データが中央に来るように移動します。</p>|<p>自动将当前数据居中，保持此轴的缩放比例。</p>|<p>自動將當前資料居中，保持此軸的縮放比例。</p>

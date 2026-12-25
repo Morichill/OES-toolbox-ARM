@@ -215,7 +215,7 @@ class PlotStyleParameters(parameterTypes.GroupParameter):
             [
                 {"name":"dpi","value":300,"type":"int","bounds":(30,2400)},
                 {"name":"layout engine", "title":tr("Layout engine"), "type":"list",
-                 "limits":{"constrained":"constrained", "tight":"tight", tr("From style"):"from style"}, "value":"from style"},
+                 "limits":{tr("Constrained"):"constrained", tr("Tight"):"tight", tr("From style"):"from style"}, "value":"from style"},
                 {"name":"legend", "title":tr("Legend"), "type": "group","children":
                     [
                         {"name":"legend names", "title":tr("Legend names"), "type":"list",

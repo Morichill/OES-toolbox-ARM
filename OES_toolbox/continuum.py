@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import  QFileDialog, QTreeWidgetItemIterator, \
 from PyQt6.QtCore import Qt
 from OES_toolbox.lazy_import import lazy_import
 from OES_toolbox.exporters import FileExport
+from OES_toolbox.i18n import tr
 # from scipy import constants as const
 const = lazy_import("scipy.constants")
 scipy = lazy_import("scipy")
@@ -39,7 +40,7 @@ class cont_module():
             if self.mw.cont_medfilter_check.isChecked():
                 from scipy.signal import medfilt
                 y = medfilt(y, self.mw.cont_medfilter_num.value())
-            self.mw.plot(x, y, 'cont.: filtered ' + plot_item.name().replace('file:',''))
+            self.mw.plot(x, y, 'cont.: ' + tr("filtered") + ' ' + plot_item.name().removeprefix('file: '))
             self.mw.update_spec_colors()
             
         T0 = self.mw.cont_T0.value()
@@ -109,7 +110,7 @@ class cont_module():
             ans, err = scipy.optimize.curve_fit(black_body, x, y, p0=p0)
             y_fit = black_body(x, *ans)
             
-        plot_label = f"fit T = {ans[0]:.4g} for {label}"
+        plot_label = tr("Fit T = {temperature} for {spectrum}").format(temperature=f"{ans[0]:.4g}", spectrum=label)
         self.mw.plot(x, y_fit, 'cont.: ' + plot_label)
         self.mw.update_spec_colors()
         
