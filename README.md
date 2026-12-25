@@ -13,6 +13,26 @@ Helping out with optical emission spectroscopy of low-temperature plasmas.
 - Free and open-source.
 ### [**Download**](https://github.com/Julian-Held/OES-toolbox/releases/latest)
 
+## Windows 11 ARM64
+
+Download `OES-toolbox-Windows-ARM64` from the artifacts of a successful run of
+the [Windows 11 ARM64 workflow](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml).
+Extract `OES-toolbox-Windows-ARM64.zip` and open `OES-toolbox.cmd` in the extracted
+folder. Keep the `runtime` folder beside it. The portable build includes native
+ARM64 Python, Qt, and the scientific libraries.
+
+To build locally, use PowerShell 7.4 or newer with native ARM64 CPython 3.13 and
+Visual Studio Build Tools with the ARM64 C++ tools and a Windows SDK. The build
+compiles PyERFA from source. From the repository root, run:
+
+```powershell
+./scripts/build-windows-arm64.ps1
+```
+
+The ZIP is written to `dist/`. Windows ARM64 uses Fastparquet for `.par` files
+and pandas' C parser for delimited text. Existing OES toolbox `.par` saves can
+be opened on Windows ARM64.
+
 Powered by [owl](https://github.com/Julian-Held/owl), [Moose](https://github.com/AntoineTUE/Moose)/[MassiveOES](https://bitbucket.org/OES_muni/massiveoes), [astroquery](https://github.com/astropy/astroquery) and others.   
 
 

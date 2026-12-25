@@ -25,7 +25,7 @@ from pyqtgraph import PlotItem
 
 from OES_toolbox.lazy_import import lazy_import
 from OES_toolbox._version import version
-from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES
+from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, write_parquet
 pd = lazy_import("pandas")
 
 TOOLBOXSTYLE = "OES_toolbox.ui.jh-paper"
@@ -91,7 +91,7 @@ class FileExport:
         """
         try:
             if path.suffix.lower()==".par":
-                data.to_parquet(path)
+                write_parquet(path, data)
                 return
             elif "xls" in path.suffix.lower():
                     

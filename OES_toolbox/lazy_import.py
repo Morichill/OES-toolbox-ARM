@@ -8,6 +8,9 @@ from OES_toolbox.logger import Logger
 logger = Logger(instance=None,context={"class":"lazy_import"})
 
 def lazy_import(name):
+    if name in sys.modules:
+        return sys.modules[name]
+
     tstart = time.perf_counter()
     spec = importlib.util.find_spec(name)
     loader = importlib.util.LazyLoader(spec.loader)

@@ -29,9 +29,11 @@ dependencies = [
     "PyQt6>=6.5.0",
     "pyqtgraph>=0.13.1",
     "sif-parser>=0.3.5",
-    "pyarrow>=20.0.0",
+    "pyarrow>=20.0.0; sys_platform != 'win32' or platform_machine != 'ARM64'",
+    "fastparquet>=2026.11.0; sys_platform == 'win32' and platform_machine == 'ARM64'",
     "xarray>=2025.4.0",
     "h5netcdf>=1.6.0",
+    "h5py>=3.11.0",
     "charset-normalizer>=3.4.0",
     "spexread>=0.2.1",
     "qtawesome>=1.4.0",
@@ -67,10 +69,8 @@ fragments = [
 [tool.hatch.build]
 packages = ["OES_toolbox/"]
 
-[tool.hatch.build.targets.sdist]
-include = [
-    "/oes_toolbox",
-]
+[tool.hatch.build.targets.sdist.force-include]
+"README.md" = "README.md"
 
 [tool.hatch.envs.default]
 installer = "uv"

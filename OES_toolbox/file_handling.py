@@ -8,6 +8,8 @@ This allows the file handling logic to be used separately, and allows runnings t
 """
 
 from pathlib import Path
+from importlib.util import find_spec
+from io import BytesIO
 import time
 import re
 import sif_parser
@@ -29,6 +31,26 @@ xr = lazy_import("xarray")
 spexread = lazy_import("spexread")
 
 COLUMN_LEVEL_NAMES = ("type","path","region","label","axis") # names of the column MultiIndex of a dataframe saved by OESToolbox
+HAS_PYARROW = find_spec("pyarrow") is not None
+
+
+def read_parquet(path: Path) -> pd.DataFrame:
+    if HAS_PYARROW:
+        return pd.read_parquet(path)
+
+    import fastparquet
+
+    with path.open("rb") as handle:
+        return fastparquet.ParquetFile(handle).to_pandas()
+
+
+def write_parquet(path: Path, data: pd.DataFrame) -> None:
+    if HAS_PYARROW:
+        data.to_parquet(path)
+    else:
+        import fastparquet
+
+        fastparquet.write(str(path), data, compression="SNAPPY")
 
 class SpectraDataset:
     """A dataset of spectra recorded with the same wavelength axis and/or region of interest.
@@ -94,7 +116,7 @@ class FileLoader:
             names   : Optional names for the columns.
         """
         header = kwargs.pop('header', None)
-        engine = kwargs.pop('engine', 'pyarrow')        
+        engine = kwargs.pop('engine', 'pyarrow' if HAS_PYARROW else 'c')
         current_pos = handle.tell()
         handle.seek(offset)
         df = pd.read_csv(handle,sep=sep,decimal=decimal,names=names, header=header, engine=engine, **kwargs)
@@ -230,22 +252,33 @@ class FileLoader:
     def read_horiba_txt(cls,f:Path) -> tuple["ArrayLike",pd.DataFrame]:
         f = Path(f)
         time_block_start = 0
+        data_block_start = None
+        data_block_end = None
         sep = "\t" # assumed constant
         decimal = "." # assume data in of type int, thus does not matter
         with Path(f).open('rb') as fo:
             enc = from_fp(fo).best().encoding
             fo.seek(0)
+            line_start = 0
             for line in fo:
                 if b'Wavelength' in line:
                     wavelength_block_start = fo.tell()
                 elif b'Raw Intensity' in line:
                     data_block_start = fo.tell()
-                elif (line.startswith(b'[')) & (time_block_start==0):
+                elif data_block_start is not None and data_block_end is None and line.startswith((b'**', b'[')):
+                    data_block_end = line_start
+                if line.startswith(b'['):
                     time_block_start = fo.tell()
                     break # done with finding blocks in file
+                line_start = fo.tell()
             fo.seek(wavelength_block_start)
             wavelength = np.fromstring(fo.readline().decode(enc),sep= sep)
-            y = cls._parse_open_text_file(fo,data_block_start,sep=sep,decimal=decimal, on_bad_lines="skip").T
+            if data_block_start is None:
+                raise ValueError(f"No raw intensity block in {f.name}")
+            fo.seek(data_block_start)
+            data_size = -1 if data_block_end is None else data_block_end - data_block_start
+            y = cls._parse_open_text_file(BytesIO(fo.read(data_size)), 0, sep=sep,
+                                          decimal=decimal, on_bad_lines="skip").T
             expr = re.compile(r"\[([\d\.\,]+)\]")
             fo.seek(time_block_start)
             timestamps = np.unique(np.fromiter(map(float, expr.findall(fo.read(-1).decode(enc))), float))
@@ -264,7 +297,7 @@ class FileLoader:
         """
         f = f if isinstance(f,Path) else Path(f)
         if f.suffix.lower()==".par":
-            df  = pd.read_parquet(f)
+            df = read_parquet(f)
         else:
             with f.open("r",encoding="utf-8") as fo:
                 if "plot export" in fo.readline():
