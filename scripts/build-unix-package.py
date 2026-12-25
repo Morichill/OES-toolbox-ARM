@@ -91,6 +91,14 @@ Categories=Science;Education;
     shutil.copyfile(REPO / "icon.png", icon)
     control = stage / "DEBIAN"
     control.mkdir()
+    qt_dependencies = (
+        "libgl1", "libegl1", "libdbus-1-3", "libfontconfig1", "libfreetype6", "libglib2.0-0t64",
+        "libice6", "libsm6", "libx11-6", "libx11-xcb1", "libxkbcommon0", "libxkbcommon-x11-0",
+        "libxcb1", "libxcb-cursor0", "libxcb-icccm4", "libxcb-image0", "libxcb-keysyms1",
+        "libxcb-randr0", "libxcb-render0", "libxcb-render-util0", "libxcb-shape0", "libxcb-shm0",
+        "libxcb-sync1", "libxcb-xfixes0", "libxcb-xkb1", "libwayland-client0", "libwayland-cursor0",
+        "libwayland-egl1", "libstdc++6", "zlib1g",
+    )
     (control / "control").write_text(f"""Package: oes-toolbox
 Version: {version}
 Architecture: {arch}
@@ -98,7 +106,8 @@ Maintainer: OES Toolbox contributors <noreply@github.com>
 Homepage: https://github.com/Morichill/OES-toolbox-ARM
 Section: science
 Priority: optional
-Depends: libc6 (>= 2.39), libgl1, libegl1, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-xinerama0
+Depends: libc6 (>= 2.39), {", ".join(qt_dependencies)}
+Recommends: fonts-noto-cjk
 Description: Optical emission spectroscopy of low-temperature plasmas
  OES Toolbox identifies emission lines and fits molecular and continuum spectra.
 """, encoding="utf-8")

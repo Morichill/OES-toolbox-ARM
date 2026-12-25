@@ -49,7 +49,10 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y ./dist/*.deb
-          QT_QPA_PLATFORM=xcb xvfb-run -a /opt/oes-toolbox/runtime/bin/python3 -I tests/smoke_desktop.py "$(uname -m)"
+          if ! QT_QPA_PLATFORM=xcb xvfb-run -a /opt/oes-toolbox/runtime/bin/python3 -I tests/smoke_desktop.py "$(uname -m)"; then
+            find /opt/oes-toolbox/runtime -name libqxcb.so -exec ldd {} \;
+            exit 1
+          fi
           sudo apt-get remove -y oes-toolbox
           test ! -e /usr/bin/oes-toolbox
       - uses: actions/upload-artifact@v4
