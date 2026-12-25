@@ -20,28 +20,61 @@ Download `OES-Toolbox-Windows-ARM64-Setup.exe` from the
 The installer adds OES Toolbox to the Start menu and to **Settings → Apps →
 Installed apps**. It installs for the current user without administrator access.
 
-### Portable build
+## Desktop builds
 
-Download `OES-toolbox-Windows-ARM64` from the artifacts of a successful run of
-the [Windows 11 ARM64 workflow](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml).
-Extract `OES-toolbox-Windows-ARM64.zip` and open `OES-toolbox.cmd` in the extracted
+| System | Installation |
+| --- | --- |
+| Windows 11 ARM64 or x64 | Run the matching `OES-Toolbox-Windows-…-Setup.exe` from [Windows build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml). |
+| macOS on Apple Silicon or Intel | Open the matching `.dmg` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) and drag OES Toolbox to Applications. CI images are ad-hoc signed. Trusted distribution outside the App Store requires Developer ID signing and notarization. |
+| Ubuntu 24.04 or another compatible Debian-based distribution with glibc 2.39+ | Install the matching `amd64` or `arm64` `.deb` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) with `sudo apt install ./oes-toolbox_1.1.0_amd64.deb` (substitute the actual filename). |
+| Other supported desktop Linux distributions | Install this checkout with `pipx install .` using a supported native Python and the system Qt runtime libraries. Launch `OES-toolbox` from the terminal. |
+
+The built packages bundle Python and application dependencies. Linux also uses
+shared libraries provided by the system package manager.
+
+The application starts in the system language when supported. Use **View → Language**
+to choose English, Russian, German, French, Japanese, Simplified Chinese or Traditional
+Chinese. Restart OES Toolbox to apply the change.
+
+Use **Tools → Find spectral peaks…** to measure peaks in the displayed spectra.
+The table reports wavelength, intensity, prominence and width at half prominence.
+The minimum prominence is relative to each spectrum’s intensity range. Peak
+measurements can be exported as CSV.
+
+### Windows portable build
+
+Download the archive for your architecture from a successful run of the
+[Windows workflow](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml).
+Extract the ZIP and open `OES-toolbox.cmd` in the extracted
 folder. Keep the `runtime` folder beside it. The portable build includes native
-ARM64 Python, Qt, and the scientific libraries.
+Python, Qt, and the scientific libraries.
 
-To build locally, use PowerShell 7.4 or newer with native ARM64 CPython 3.13 and
-Visual Studio Build Tools with the ARM64 C++ tools and a Windows SDK. The build
-compiles PyERFA from source. From the repository root, run:
+To build locally, use PowerShell 7.4 or newer with native CPython 3.13. On ARM64,
+also install the Visual Studio ARM64 C++ tools and Windows SDK to build PyERFA.
 
 ```powershell
-./scripts/build-windows-arm64.ps1
+./scripts/build-windows-arm64.ps1 -Architecture ARM64
+./scripts/build-windows-installer.ps1 -Architecture ARM64
 ```
 
 The ZIP is written to `dist/`. Windows ARM64 uses Fastparquet for `.par` files
 and pandas' C parser for delimited text. Existing OES toolbox `.par` saves can
 be opened on Windows ARM64.
 
-To package the ZIP as an installer, run `./scripts/build-windows-installer.ps1`.
-It uses Inno Setup and writes the installer and its SHA-256 checksum to `dist/`.
+Use `-Architecture x64` for both commands on a Windows x64 build host. The second
+command packages the ZIP with Inno Setup and writes the EXE and SHA-256 to `dist/`.
+
+For a signed Windows release, use a publicly trusted code-signing certificate
+with an accessible private key in the signing user's Windows certificate store,
+and the Windows SDK's SignTool. Run the signing step on the finished installer.
+
+```powershell
+./scripts/sign-windows-installer.ps1 -Installer dist/OES-Toolbox-Windows-ARM64-Setup.exe -Thumbprint YOUR_CERTIFICATE_THUMBPRINT
+```
+
+The signing step requires a valid timestamp, verifies the signature and regenerates
+the checksum. A trusted signature identifies the publisher. SmartScreen reputation
+can still take time to build. [Microsoft signing guidance](https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options)
 
 Powered by [owl](https://github.com/Julian-Held/owl), [Moose](https://github.com/AntoineTUE/Moose)/[MassiveOES](https://bitbucket.org/OES_muni/massiveoes), [astroquery](https://github.com/astropy/astroquery) and others.   
 

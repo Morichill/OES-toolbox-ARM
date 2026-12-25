@@ -1,6 +1,7 @@
-"""Exercise the unpacked portable application with its embedded Python."""
+"""Exercise the packaged application with its bundled Python."""
 
 import sysconfig
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -16,13 +17,15 @@ from OES_toolbox.exporters import FileExport
 from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, HAS_PYARROW, FileLoader
 from OES_toolbox.molecules import model_for_fit
 from OES_toolbox.toolbox import Window, about_dialog
+from OES_toolbox.i18n import LANGUAGES, install_language, load_catalog
 
 
 def main():
     import Moose
 
-    assert sysconfig.get_platform() == "win-arm64"
-    assert not HAS_PYARROW
+    expected_platform = sys.argv[1]
+    assert sysconfig.get_platform().endswith(expected_platform)
+    assert HAS_PYARROW == (expected_platform != "win-arm64")
     assert erfa.anp(0.5) == 0.5
     assert callable(Nist.query)
     wavelengths = np.linspace(510, 518, 100)
@@ -38,6 +41,12 @@ def main():
     app.processEvents()
     assert window.isVisible()
     assert about_dialog().windowTitle() == "About OES toolbox"
+    for language in LANGUAGES:
+        install_language(app, language)
+        localized = Window()
+        assert localized.menuFile.title() == load_catalog(language)["File"]
+        localized.close()
+    install_language(app, "en")
 
     fixtures = Path(__file__).with_name("test_files")
     for name in ("Andor_kinetic.sif", "Horiba.txt", "avasoft8_demo.RAW8"):

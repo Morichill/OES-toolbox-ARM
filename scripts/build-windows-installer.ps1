@@ -1,7 +1,9 @@
 param(
-    [string] $PortableZip = 'dist/OES-toolbox-Windows-ARM64.zip',
+    [ValidateSet('ARM64', 'x64')]
+    [string] $Architecture = 'ARM64',
+    [string] $PortableZip = "dist/OES-toolbox-Windows-$Architecture.zip",
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string] $AppVersion = '1.0.0',
+    [string] $AppVersion = '1.1.0',
     [string] $Compiler
 )
 
@@ -11,15 +13,17 @@ $PSNativeCommandUseErrorActionPreference = $true
 $portablePath = (Resolve-Path -LiteralPath $PortableZip).Path
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $work = New-Item -ItemType Directory -Path (Join-Path $repo "build/installer-$([guid]::NewGuid().ToString('N'))")
-Expand-Archive -LiteralPath $portablePath -DestinationPath $work.FullName
-$payload = Join-Path $work.FullName 'OES-toolbox-Windows-ARM64'
+[IO.Compression.ZipFile]::ExtractToDirectory($portablePath, $work.FullName)
+$payload = Join-Path $work.FullName "OES-toolbox-Windows-$Architecture"
+$machine = if ($Architecture -eq 'ARM64') { 0xaa64 } else { 0x8664 }
+$innoArch = if ($Architecture -eq 'ARM64') { 'arm64' } else { 'x64os' }
 
 $python = [IO.BinaryReader]::new([IO.File]::OpenRead((Join-Path $payload 'runtime/pythonw.exe')))
 try {
     $python.BaseStream.Position = 0x3c
     $python.BaseStream.Position = $python.ReadUInt32()
-    if ($python.ReadUInt32() -ne 0x00004550 -or $python.ReadUInt16() -ne 0xaa64) {
-        throw 'The portable ZIP must include native ARM64 Python.'
+    if ($python.ReadUInt32() -ne 0x00004550 -or $python.ReadUInt16() -ne $machine) {
+        throw "The portable ZIP must include native $Architecture Python."
     }
 } finally {
     $python.Dispose()
@@ -40,9 +44,20 @@ if (!$Compiler) {
 }
 
 $dist = New-Item -ItemType Directory -Force -Path (Join-Path $repo 'dist')
-$script = Join-Path $repo 'installer/windows-arm64.iss'
-& $Compiler '/Qp' "/DAppVersion=$AppVersion" "/DPayload=$payload" "/O$($dist.FullName)" $script
-$installer = Get-Item -LiteralPath (Join-Path $dist.FullName 'OES-Toolbox-Windows-ARM64-Setup.exe')
+$languages = [ordered]@{
+    'ChineseSimplified.isl' = '7d544b9bb1d142cfa11f2e5d3cc8abe2e55f8e066c5124e3772675aa236e1278'
+    'ChineseTraditional.isl' = 'ab22b0ebf82969d1c9a7208e0e9f60e5119c0c95b9dacc00eb8e5582c7d3c604'
+}
+foreach ($language in $languages.GetEnumerator()) {
+    $translation = Join-Path $work.FullName $language.Key
+    Invoke-WebRequest "https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_4/Files/Languages/Unofficial/$($language.Key)" -OutFile $translation
+    if ((Get-FileHash -LiteralPath $translation -Algorithm SHA256).Hash -ne $language.Value) {
+        throw "Inno Setup translation checksum mismatch for $($language.Key)."
+    }
+}
+$script = Join-Path $repo 'installer/windows.iss'
+& $Compiler '/Qp' "/DAppVersion=$AppVersion" "/DPayload=$payload" "/DInnoArch=$innoArch" "/DArchitecture=$Architecture" "/DLanguages=$($work.FullName)" "/O$($dist.FullName)" $script
+$installer = Get-Item -LiteralPath (Join-Path $dist.FullName "OES-Toolbox-Windows-$Architecture-Setup.exe")
 $hash = Get-FileHash -LiteralPath $installer.FullName -Algorithm SHA256
 "$($hash.Hash.ToLowerInvariant())  $($installer.Name)" | Set-Content -Encoding ascii -LiteralPath "$($installer.FullName).sha256"
 Write-Output $installer.FullName

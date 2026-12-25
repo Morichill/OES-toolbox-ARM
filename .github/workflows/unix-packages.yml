@@ -1,0 +1,62 @@
+name: macOS and Linux packages
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            name: macOS-ARM64
+          - runner: macos-15-intel
+            name: macOS-x64
+          - runner: ubuntu-24.04
+            name: Linux-x64
+          - runner: ubuntu-24.04-arm
+            name: Linux-ARM64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.10.4'
+          enable-cache: false
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libegl1 libxcb-cursor0 libxkbcommon-x11-0
+      - name: Test and build package
+        run: |
+          uv venv --managed-python --seed --python 3.13.12 env
+          env/bin/python -m pip install . pytest hypothesis
+          env/bin/python -m pytest -q
+          env/bin/python scripts/build-unix-package.py
+      - name: Verify installed Debian package
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          QT_QPA_PLATFORM=xcb xvfb-run -a /opt/oes-toolbox/runtime/bin/python3 -I tests/smoke_desktop.py "$(uname -m)"
+          sudo apt-get remove -y oes-toolbox
+          test ! -e /usr/bin/oes-toolbox
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OES-toolbox-${{ matrix.name }}
+          path: |
+            dist/*.deb
+            dist/*.dmg
+          compression-level: 0
+          if-no-files-found: error

@@ -1,15 +1,23 @@
+param(
+    [ValidateSet('ARM64', 'x64')]
+    [string] $Architecture = 'ARM64'
+)
+
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
-    $version = python -c "import sys, sysconfig; assert sysconfig.get_platform() == 'win-arm64', 'Use native Windows ARM64 Python'; print(sys.version.split()[0])"
+    $platform = if ($Architecture -eq 'ARM64') { 'win-arm64' } else { 'win-amd64' }
+    $pythonArch = $platform.Substring(4)
+    $appName = "OES-toolbox-Windows-$Architecture"
+    $version = python -c "import sys, sysconfig; assert sysconfig.get_platform() == sys.argv[1], 'Use the native Python build for the requested architecture'; print(sys.version.split()[0])" $platform
     $build = New-Item -ItemType Directory -Force build
     $buildPath = Join-Path $build.FullName ([guid]::NewGuid().ToString())
-    $app = New-Item -ItemType Directory (Join-Path $buildPath 'OES-toolbox-Windows-ARM64')
+    $app = New-Item -ItemType Directory (Join-Path $buildPath $appName)
     $runtimePath = Join-Path $app.FullName 'runtime'
     $runtimeZip = Join-Path $buildPath 'python.zip'
-    Invoke-WebRequest "https://www.python.org/ftp/python/$version/python-$version-embed-arm64.zip" -OutFile $runtimeZip
+    Invoke-WebRequest "https://www.python.org/ftp/python/$version/python-$version-embed-$pythonArch.zip" -OutFile $runtimeZip
     Expand-Archive -LiteralPath $runtimeZip -DestinationPath $runtimePath
 
     $packages = Join-Path $runtimePath 'Lib/site-packages'
@@ -23,10 +31,10 @@ try {
 start "" "%~dp0runtime\pythonw.exe" "%~dp0OES-toolbox.py"
 '@ | Set-Content -LiteralPath (Join-Path $app.FullName 'OES-toolbox.cmd') -Encoding ascii
 
-    & (Join-Path $runtimePath 'python.exe') (Resolve-Path 'tests/smoke_windows_arm64.py')
+    & (Join-Path $runtimePath 'python.exe') (Resolve-Path 'tests/smoke_desktop.py') $platform
 
     $dist = New-Item -ItemType Directory -Force dist
-    $output = Join-Path $dist.FullName 'OES-toolbox-Windows-ARM64.zip'
+    $output = Join-Path $dist.FullName "$appName.zip"
     Compress-Archive -LiteralPath $app.FullName -DestinationPath $output -Force
     Write-Output $output
 } finally {

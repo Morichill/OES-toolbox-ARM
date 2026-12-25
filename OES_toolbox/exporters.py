@@ -26,6 +26,7 @@ from pyqtgraph import PlotItem
 from OES_toolbox.lazy_import import lazy_import
 from OES_toolbox._version import version
 from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, write_parquet
+from OES_toolbox.i18n import tr
 pd = lazy_import("pandas")
 
 TOOLBOXSTYLE = "OES_toolbox.ui.jh-paper"
@@ -41,7 +42,7 @@ class FileExport:
     lastFolder = None
 
     @classmethod
-    def get_save_path(cls, caption=None)-> tuple[Path,dict[str,str]]|tuple[None,None]:
+    def get_save_path(cls, caption=None, *, include_excel=False)-> tuple[Path,dict[str,str]]|tuple[None,None]:
         """Get a file path for saving a file.
         
         If no extension is specified, defaults to ".txt".
@@ -55,20 +56,20 @@ class FileExport:
 
         When the user cancels the dialog, returns (None,None).
         """
-        supported = (
-                "Text file (tab-separated)(*.txt *.*);;"
-                "Text file (comma-separated)(*.csv *.*);;"
-                "Apache Parquet (*.par)"
-        )
+        tab_filter = tr("Text file (tab-separated)") + " (*.txt *.*)"
+        comma_filter = tr("Text file (comma-separated)") + " (*.csv *.*)"
+        filters = [tab_filter, comma_filter, "Apache Parquet (*.par)"]
+        if include_excel:
+            filters.append("Microsoft Excel (*.xlsx)")
         filename,filter = QFileDialog.getSaveFileName(
             parent=None,
-            caption="Save File" if caption is None else caption, 
-            filter= supported + ";;Microsoft Excel (*.xlsx)" if "export" in caption.lower() else supported, 
+            caption=tr("Save File") if caption is None else caption,
+            filter=";;".join(filters),
             directory=cls.lastFolder
         )
         if filename=="":
             return None, None # Handle cancelation without throwing exceptions
-        txt_fmt = {"sep": "," if "comma" in filter else "\t", "decimal":"."}
+        txt_fmt = {"sep": "," if filter == comma_filter else "\t", "decimal":"."}
         filename = Path(filename)
         cls.lastFolder: str = filename.parent.as_posix()
         return filename, txt_fmt
@@ -123,8 +124,8 @@ class FileExport:
         except Exception as e:
             QMessageBox.warning(
                 None,
-                "Error saving file",
-                f"Cannot save file {path.as_posix()}\n\nError:\n{e}",
+                tr("Error saving file"),
+                tr("Could not save {file}: {error}").format(file=path.as_posix(), error=e),
                 QMessageBox.StandardButton.Ok
             )
     
@@ -146,7 +147,8 @@ class FileExport:
 
         For other supported format, there is no different behaviour between "Exports" (export=True), or "Saves" (export=False).
         """
-        filename,txt_fmt = cls.get_save_path(f"{'Export' if export else 'Save'} plotted data")
+        caption = tr("Export plotted data") if export else tr("Save plotted data")
+        filename,txt_fmt = cls.get_save_path(caption, include_excel=export)
         if filename is None:
             return
         xlabel = plot.getAxis("bottom").label.toPlainText().strip()
@@ -177,7 +179,8 @@ class FileExport:
                 case _:
                     # Perhaps could be made more fancy than taking the last 4 elements; figuring this out may be easier with the tree item instead of the plot.
                     part_names=part_names[-4:]
-            data.append(pd.DataFrame({(*part_names,label):values for label, values in zip([xlabel,ylabel],[x,y])}))
+            # Saved spectra use language-independent column identifiers.
+            data.append(pd.DataFrame({(*part_names,"wavelength / nm"): x, (*part_names,"intensity"): y}))
         
         df = pd.concat(data,axis=1)
         if not flatten:
@@ -187,19 +190,10 @@ class FileExport:
 
 
     @classmethod
-    def save_table(cls,table:"QTableWidget"):
-        action_name = table.sender().text()
-        filename, txt_fmt = cls.get_save_path(caption=f"Export {action_name}")
+    def save_table(cls, table: "QTableWidget", kind: str, title: str):
+        filename, txt_fmt = cls.get_save_path(tr("Export {table}").format(table=title), include_excel=True)
         if filename is None:
             return
-        if "NIST" in action_name:
-            kind="NIST data"
-        elif "Molecule" in action_name:
-            kind = "molecular band emission fit"
-        elif "Continuum" in action_name:
-            kind = "continuum emission"
-        else:
-            raise ValueError(f"Unknown action name for `save_table`: {action_name=}")
         
         data = {table.horizontalHeaderItem(c).text(): [table.item(r,c).text().strip() if table.item(r,c) is not None else "" for r in range(table.rowCount())] for c in range(table.columnCount())}
         df = pd.DataFrame(data)
@@ -216,20 +210,25 @@ class PlotStyleParameters(parameterTypes.GroupParameter):
     _selected_styles = [TOOLBOXSTYLE]
     _state = None
     def __init__(self,**opts):
-        super().__init__(name="Export options",**opts)
+        super().__init__(name="Export options", title=tr("Export options"), **opts)
         self.addChildren(
             [
                 {"name":"dpi","value":300,"type":"int","bounds":(30,2400)},
-                {"name":"layout engine","type":"list","limits":["constrained","tight","from style"],"value":"from style"},
-                {"name":"legend", "type": "group","children":
+                {"name":"layout engine", "title":tr("Layout engine"), "type":"list",
+                 "limits":{"constrained":"constrained", "tight":"tight", tr("From style"):"from style"}, "value":"from style"},
+                {"name":"legend", "title":tr("Legend"), "type": "group","children":
                     [
-                        {"name": "legend names","type":"list","limits":["full","short"],'value':"short"},
-                        {"name":"legend location","type":"list","limits":["best","upper left","upper right","lower left","lower right"],'value':"best"},
-                        {"name":"legend handle length","type":"float","value":0.5,"bounds":(0.1,2)},
+                        {"name":"legend names", "title":tr("Legend names"), "type":"list",
+                         "limits":{tr("Full"):"full", tr("Short"):"short"}, "value":"short"},
+                        {"name":"legend location", "title":tr("Legend location"), "type":"list", "value":"best",
+                         "limits":{tr("Best"):"best", tr("Upper left"):"upper left", tr("Upper right"):"upper right",
+                                   tr("Lower left"):"lower left", tr("Lower right"):"lower right"}},
+                        {"name":"legend handle length", "title":tr("Legend handle length"), "type":"float","value":0.5,"bounds":(0.1,2)},
                     ]
                 },
                 {
                     "name":"Matplotlib styles",
+                    "title":tr("Matplotlib styles"),
                     "type":"group",
                     "children":[
                         Parameter.create(name=f"{name}",type="bool",value=name in self._selected_styles) for name in STYLES
@@ -338,9 +337,8 @@ class OESMatplotlibExporter(MatplotlibExporter):
         if not isinstance(self.item,PlotItem):
             QMessageBox.information(
                 None,
-                f"{self.item.__class__.__name__} not supported",
-                f"This exporter only support a `PlotItem`, not `{self.item.__class__.__name__}`.\n"
-                "Please select 'Plot' as the target of this export, not 'ViewBox' or 'Entire Scene'."
+                tr("Export options"),
+                tr("Select a plot as the export target."),
             )
             return
         abbreviate = self.params.child("legend",'legend names').value().lower() == "short"
@@ -445,9 +443,11 @@ class OESDataExporter(Exporter):
     
     def __init__(self,item:PlotItem|GraphicsScene):
         super().__init__(item)
-        self.params = Parameter.create(name='File export/save options', type='group', children=[
-            {"name":"Export data","type":"list","limits":["Plot data","NIST table","Molecule fit results","Continuum results"]},
-            {"name": "Save","type":"bool","value":True,"title":"Save (preserve read support)"}
+        self.params = Parameter.create(name="File export/save options", title=tr("File export/save options"), type='group', children=[
+            {"name":"Export data", "title":tr("Export data"), "type":"list", "limits":{
+                tr("Plot Data"):"plot", tr("NIST Ident. Table"):"nist",
+                tr("Molecule Fit Results"):"molecule", tr("Continuum Fit Results"):"continuum"}},
+            {"name": "Save","type":"bool","value":True,"title":tr("Save (preserve read support)")}
         ])
         self.main_window = item.getViewWidget().window()
         if self.__class__._state is not None:
@@ -455,7 +455,7 @@ class OESDataExporter(Exporter):
 
         for child in self.params:
             child.sigValueChanged.connect(lambda _:setattr(self.__class__,"_state",self.params.saveState()))
-        self.params.child("Export data").sigValueChanged.connect(lambda x: self.params.child("Save").setWritable(x.value()=="Plot data"))
+        self.params.child("Export data").sigValueChanged.connect(lambda x: self.params.child("Save").setWritable(x.value()=="plot"))
         
 
 
@@ -467,21 +467,21 @@ class OESDataExporter(Exporter):
         kind = self.params.child("Export data").value()
         is_save = self.params.child("Save").value()
         match kind:
-            case "Plot data":
+            case "plot":
                 if is_save:
                     # For a text file: the file should be readable/importable again
                     self.main_window.action_save_data.trigger()
                 else:
                     # For a text file: file may not be opened again
                     self.main_window.action_export_plot_data.trigger()
-            case _s if "NIST" in _s:
+            case "nist":
                 self.main_window.action_export_ident_table.trigger()
-            case _s if "Molecule" in _s:
+            case "molecule":
                 self.main_window.action_export_molecule_fit_results.trigger()
-            case _s if "Continuum" in _s:
+            case "continuum":
                 self.main_window.action_export_continuum_fit_results.trigger()
             case _:
-                QMessageBox.warning(self.main_window, "Failed to export file",f"Could perform requested export: {kind}")
+                QMessageBox.warning(self.main_window, tr("Failed to export file"), tr("Unsupported export selection."))
 
     def parameters(self):
         return self.params

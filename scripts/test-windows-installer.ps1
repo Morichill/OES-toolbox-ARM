@@ -1,8 +1,14 @@
+param(
+    [ValidateSet('ARM64', 'x64')]
+    [string] $Architecture = 'ARM64'
+)
+
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$installer = Join-Path $repo 'dist/OES-Toolbox-Windows-ARM64-Setup.exe'
+$installer = Join-Path $repo "dist/OES-Toolbox-Windows-$Architecture-Setup.exe"
+$platform = if ($Architecture -eq 'ARM64') { 'win-arm64' } else { 'win-amd64' }
 $testDir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP "OES Toolbox $([guid]::NewGuid().ToString('N'))")
 $app = Join-Path $testDir.FullName 'Application'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{BA76CBB0-A929-48F8-B78C-310CB47BFDAA}_is1'
@@ -13,7 +19,6 @@ $install = Start-Process -FilePath $installer -ArgumentList ($options + "/DIR=`"
 if ($install.ExitCode -ne 0) {
     throw "Installing OES Toolbox failed with exit code $($install.ExitCode)."
 }
-
 try {
     $registeredApp = Get-ItemProperty -LiteralPath $uninstallKey
     $shell = New-Object -ComObject WScript.Shell
@@ -24,7 +29,7 @@ try {
         throw 'Installation did not register the application and its Start menu shortcut.'
     }
 
-    & (Join-Path $app 'runtime/python.exe') (Join-Path $repo 'tests/smoke_windows_arm64.py')
+    & (Join-Path $app 'runtime/python.exe') (Join-Path $repo 'tests/smoke_desktop.py') $platform
 } finally {
     $uninstaller = Get-ChildItem -LiteralPath $app -Filter 'unins*.exe' | Select-Object -First 1
     $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList $options -PassThru -Wait -WindowStyle Hidden

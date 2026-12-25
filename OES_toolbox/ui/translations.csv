@@ -1,0 +1,178 @@
+en|ru|de|fr|ja|zh_CN|zh_TW
+OES toolbox by Julian Held|OES Toolbox — Джулиан Хелд|OES Toolbox von Julian Held|OES Toolbox par Julian Held|OES Toolbox（Julian Held 作）|OES Toolbox（Julian Held 开发）|OES Toolbox（Julian Held 開發）
+Files|Файлы|Dateien|Fichiers|ファイル一覧|文件列表|檔案列表
+Open files|Открыть файлы|Dateien öffnen|Ouvrir des fichiers|ファイルを開く|打开文件|開啟檔案
+Open folder|Открыть папку|Ordner öffnen|Ouvrir un dossier|フォルダーを開く|打开文件夹|開啟資料夾
+File tree view of spectra, supports drag&drop|Дерево спектров с поддержкой перетаскивания|Spektren-Dateibaum mit Drag-and-drop|Arborescence des spectres avec glisser-déposer|スペクトルのファイルツリー（ドラッグ＆ドロップ対応）|光谱文件树，支持拖放|光譜檔案樹，支援拖放
+plot selected|Графики выделенных|Ausgewählte plotten|Tracer la sélection|選択項目を描画|绘制选中项|繪製選中項
+plot checked|Графики отмеченных|Markierte plotten|Tracer les cases cochées|チェック済みを描画|绘制勾选项|繪製勾選項
+Clear|Очистить|Leeren|Effacer|消去|清除|清除
+Selected|Выбранный спектр|Ausgewähltes Spektrum|Spectre sélectionné|選択中のスペクトル|所选光谱|所選光譜
+Reload file|Перезагрузить файл|Datei neu laden|Recharger le fichier|ファイルを再読み込み|重新加载文件|重新載入檔案
+Clear file|Убрать файл|Datei entfernen|Retirer le fichier|ファイルを取り除く|移除文件|移除檔案
+Subtract background|Вычесть фон|Hintergrund subtrahieren|Soustraire le fond|バックグラウンドを差し引く|扣除背景|扣除背景
+BG spec|Фоновый спектр|Hintergrundspektrum|Spectre de fond|バックグラウンドスペクトル|背景光谱|背景光譜
+Background from same file|Фон из того же файла|Hintergrund aus derselben Datei|Fond du même fichier|同じファイルのバックグラウンド|同一文件中的背景|同一檔案中的背景
+Settings|Настройки|Einstellungen|Paramètres|設定|设置|設定
+Intensity Calibration|Калибровка интенсивности|Intensitätskalibrierung|Étalonnage en intensité|強度校正|强度校准|強度校準
+Open Folder|Открыть папку|Ordner öffnen|Ouvrir un dossier|フォルダーを開く|打开文件夹|開啟資料夾
+Add Calibration|Добавить калибровку|Kalibrierung hinzufügen|Ajouter un étalonnage|校正を追加|添加校准|新增校準
+<html><head/><body><p>Calibration files must be in a format supported by OES toolbox and represent the relative sensitivity of the spectrometer as photons/s.</p></body></html>|<html><head/><body><p>Файл должен иметь формат, поддерживаемый OES Toolbox, и содержать относительную чувствительность спектрометра в фотонах/с.</p></body></html>|<html><head/><body><p>Kalibrierdateien müssen ein von OES Toolbox unterstütztes Format haben und die relative Empfindlichkeit des Spektrometers in Photonen/s angeben.</p></body></html>|<html><head/><body><p>Les fichiers d’étalonnage doivent être dans un format pris en charge par OES Toolbox et indiquer la sensibilité relative du spectromètre en photons/s.</p></body></html>|<html><head/><body><p>校正ファイルは OES Toolbox が対応する形式で、分光器の相対感度を光子数/秒で示す必要があります。</p></body></html>|<html><head/><body><p>校准文件须采用 OES Toolbox 支持的格式，并以光子数/秒表示光谱仪的相对灵敏度。</p></body></html>|<html><head/><body><p>校準檔案須採用 OES Toolbox 支援的格式，並以光子數/秒錶示光譜儀的相對靈敏度。</p></body></html>
+?|?|?|?|?|?|?
+Select calibration file:|Файл калибровки:|Kalibrierdatei auswählen:|Choisir le fichier d’étalonnage :|校正ファイルを選択：|选择校准文件：|選擇校準檔案：
+🗘|🗘|🗘|🗘|🗘|🗘|🗘
+Apply calibration|Применить калибровку|Kalibrierung anwenden|Appliquer l’étalonnage|校正を適用|应用校准|應用校準
+Instrumental profile|Аппаратный профиль|Instrumentenprofil|Profil instrumental|装置関数|仪器线型|儀器線型
+Pseudo Voigt (shape 0 = Gauss)|Псевдо-Фойгт (0 — профиль Гаусса)|Pseudo-Voigt (Form 0 = Gauß)|Pseudo-Voigt (forme 0 = gaussienne)|擬 Voigt（形状 0 はガウス型）|伪 Voigt（形状 0 为高斯型）|偽 Voigt（形狀 0 為高斯型）
+Shape (0-1)|Форма (0–1)|Form (0–1)|Forme (0–1)|形状 (0–1)|形状 (0–1)|形狀 (0–1)
+Width [nm]|Ширина [нм]|Breite [nm]|Largeur [nm]|幅 [nm]|宽度 [nm]|寬度 [nm]
+Wavelength axis|Ось длин волн|Wellenlängenachse|Axe des longueurs d’onde|波長軸|波长轴|波長軸
+Calculate from class|Рассчитать по классу|Aus der Klasse berechnen|Calculer à partir de la classe|クラスから計算|按类别计算|按類別計算
+Central wl. [nm]|Центральная длина волны [нм]|Zentralwellenlänge [nm]|Longueur d’onde centrale [nm]|中心波長 [nm]|中心波长 [nm]|中心波長 [nm]
+Order|Порядок|Ordnung|Ordre|次数|级次|級次
+Wavelength shift [nm]|Сдвиг длины волны [нм]|Wellenlängenverschiebung [nm]|Décalage spectral [nm]|波長シフト [nm]|波长偏移 [nm]|波長偏移 [nm]
+Show legend|Показать легенду|Legende anzeigen|Afficher la légende|凡例を表示|显示图例|顯示圖例
+Graph to clipboard|График в буфер обмена|Diagramm in Zwischenablage|Copier le graphique|グラフをクリップボードへ|复制图形到剪贴板|複製圖形到剪貼簿
+Identification|Идентификация|Identifikation|Identification|同定|谱线识别|譜線識別
+Select spectra: i.e. H I, Ar I-III|Выберите спектры, например H I, Ar I-III|Spektren auswählen, z. B. H I, Ar I-III|Choisir les spectres, p. ex. H I, Ar I-III|スペクトルを指定（例：H I, Ar I-III）|选择光谱，例如 H I, Ar I-III|選擇光譜，例如 H I, Ar I-III
+Display|Показать|Anzeigen|Afficher|表示|显示|顯示
+Intensity|Интенсивность|Intensität|Intensité|強度|强度|強度
+NIST rel. int|Отн. инт. NIST|Rel. Int. (NIST)|Int. rel. NIST|NIST 相対強度|NIST 相对强度|NIST 相對強度
+LTE|ЛТР|LTG|ETL|局所熱平衡|局域热平衡|局域熱平衡
+Te [eV]|Te [эВ]|Te [eV]|Te [eV]|Te [eV]|Te [eV]|Te [eV]
+Ion|Ион|Ion|Ion|イオン|离子|離子
+wl [nm]|λ [нм]|λ [nm]|λ [nm]|λ [nm]|λ [nm]|λ [nm]
+rel. int|Отн. инт.|Rel. Int.|Int. rel.|相対強度|相对强度|相對強度
+Aik|Aik|Aik|Aik|Aik|Aik|Aik
+Ek - Ei|Ek − Ei|Ek − Ei|Ek − Ei|Ek − Ei|Ek − Ei|Ek − Ei
+conf, lower|Конф. нижнего уровня|Untere Konf.|Conf. inf.|下準位の配置|下能级组态|下能級組態
+conf. upper|Конф. верхнего уровня|Obere Konf.|Conf. sup.|上準位の配置|上能级组态|上能級組態
+Molecules|Молекулы|Moleküle|Molécules|分子|分子|分子
+Identify only (no fitting)|Только идентификация (без подгонки)|Nur identifizieren (ohne Fit)|Identifier sans ajustement|同定のみ（フィットなし）|仅识别（不拟合）|僅識別（不擬合）
+Rotational Temp. [K]|Вращательная температура [К]|Rotationstemperatur [K]|Température rotationnelle [K]|回転温度 [K]|转动温度 [K]|轉動溫度 [K]
+Vibrational Temp. [K]|Колебательная температура [К]|Schwingungstemperatur [K]|Température vibrationnelle [K]|振動温度 [K]|振动温度 [K]|振動溫度 [K]
+Fit seperate temperature per species|Подбирать температуру отдельно для каждого вида|Temperatur je Spezies separat fitten|Ajuster la température par espèce|化学種ごとに温度をフィット|分别拟合各物种的温度|分別擬合各物種的溫度
+Rotational|Вращательная|Rotation|Rotationnelle|回転|转动|轉動
+Vibrational|Колебательная|Schwingung|Vibrationnelle|振動|振动|振動
+Limit WL range|Ограничить диапазон длин волн|Wellenlängenbereich begrenzen|Limiter la plage spectrale|波長範囲を制限|限制波长范围|限制波長範圍
+Allow wl shift|Разрешить сдвиг по длине волны|Wellenlängenverschiebung zulassen|Autoriser le décalage spectral|波長シフトを許可|允许波长偏移|允許波長偏移
+Allow wl stretch|Разрешить растяжение оси длин волн|Streckung der Wellenlängenachse zulassen|Autoriser l’étirement de l’axe spectral|波長軸の伸縮を許可|允许波长轴伸缩|允許波長軸伸縮
+Fit all displayed|Подогнать все видимые|Alle angezeigten fitten|Ajuster les spectres affichés|表示中の全スペクトルをフィット|拟合所有已显示项|擬合所有已顯示項
+Fit all checked|Подогнать все отмеченные|Alle markierten fitten|Ajuster les spectres cochés|チェック済みをすべてフィット|拟合所有已勾选项|擬合所有已勾選項
+Show|Показать|Anzeigen|Afficher|表示|显示|顯示
+Fit|Подогнать|Fitten|Ajuster|フィット|拟合|擬合
+Clear plots|Очистить графики|Diagramme leeren|Effacer les tracés|グラフを消去|清除曲线|清除曲線
+file|файл|Datei|fichier|ファイル|文件|檔案
+Trot / K|Tвращ / К|Trot / K|Trot / K|回転温度 / K|转动温度 / K|轉動溫度 / K
+Tvib / K|Tкол / К|Tvib / K|Tvib / K|振動温度 / K|振动温度 / K|振動溫度 / K
+Save data|Сохранить данные|Daten speichern|Enregistrer les données|データを保存|保存数据|儲存資料
+Clear data|Очистить данные|Daten leeren|Effacer les données|データを消去|清除数据|清除資料
+Continuum|Континуум|Kontinuum|Continuum|連続スペクトル|连续谱|連續譜
+Type|Тип|Typ|Type|種類|类型|型別
+Black body|Чёрное тело|Schwarzer Körper|Corps noir|黒体|黑体|黑體
+Temperature [K]|Температура [К]|Temperatur [K]|Température [K]|温度 [K]|温度 [K]|溫度 [K]
+Minimum filter|Фильтр минимума|Minimumfilter|Filtre minimum|最小値フィルター|最小值滤波|最小值濾波
+Median filter|Медианный фильтр|Medianfilter|Filtre médian|中央値フィルター|中值滤波|中值濾波
+Fit vertical offset|Подбирать вертикальное смещение|Vertikalen Offset fitten|Ajuster le décalage vertical|縦軸オフセットをフィット|拟合纵向偏移|擬合縱向偏移
+temperature / K|температура / К|Temperatur / K|température / K|温度 / K|温度 / K|溫度 / K
+intensity|интенсивность|Intensität|intensité|強度|强度|強度
+File|Файл|Datei|Fichier|ファイル|文件|檔案
+Export|Экспорт|Exportieren|Exporter|エクスポート|导出|匯出
+Edit|Правка|Bearbeiten|Édition|編集|编辑|編輯
+Help|Справка|Hilfe|Aide|ヘルプ|帮助|幫助
+View|Вид|Ansicht|Affichage|表示|视图|檢視
+Graph|График|Diagramm|Graphique|グラフ|图形|圖形
+Clear Files|Убрать все файлы|Alle Dateien entfernen|Retirer tous les fichiers|すべてのファイルを取り除く|移除所有文件|移除所有檔案
+Open Files|Открыть файлы|Dateien öffnen|Ouvrir des fichiers|ファイルを開く|打开文件|開啟檔案
+Ctrl+S|Ctrl+S|Ctrl+S|Ctrl+S|Ctrl+S|Ctrl+S|Ctrl+S
+NIST Ident. Table|Таблица линий NIST|NIST-Linientabelle|Table des raies NIST|NIST 同定表|NIST 谱线识别表|NIST 譜線識別表
+Plot Data|Данные графика|Diagrammdaten|Données du tracé|プロットデータ|曲线数据|曲線資料
+Molecule Fit Results|Результаты подгонки молекулярных полос|Ergebnisse der Molekülfits|Résultats de l’ajustement moléculaire|分子帯のフィット結果|分子带拟合结果|分子帶擬合結果
+Continuum Fit Results|Результаты подгонки континуума|Ergebnisse der Kontinuumsfits|Résultats de l’ajustement du continuum|連続スペクトルのフィット結果|连续谱拟合结果|連續譜擬合結果
+Refresh Plots|Обновить графики|Diagramme aktualisieren|Actualiser les tracés|グラフを更新|刷新曲线|重新整理曲線
+Clear Plots|Очистить графики|Diagramme leeren|Effacer les tracés|グラフを消去|清除曲线|清除曲線
+Clear Ident.|Очистить идентификацию|Identifikation leeren|Effacer l’identification|同定結果を消去|清除识别结果|清除識別結果
+Clear Molecule Plots|Убрать молекулярные спектры|Moleküldiagramme entfernen|Effacer les tracés moléculaires|分子スペクトルのグラフを消去|清除分子光谱曲线|清除分子光譜曲線
+Clear Molecule Table|Очистить таблицу молекулярных результатов|Molekültabelle leeren|Vider la table des molécules|分子の結果表を消去|清空分子结果表|清空分子結果表
+Clear Continuum Table|Очистить таблицу континуума|Kontinuumstabelle leeren|Vider la table du continuum|連続スペクトルの結果表を消去|清空连续谱结果表|清空連續譜結果表
+Documentation|Документация|Dokumentation|Documentation|ドキュメント|文档|文件
+How To Cite|Как цитировать|Zitierhinweise|Comment citer|引用方法|引用方式|引用方式
+About|О программе|Info|À propos|このアプリについて|关于|關於
+Clear Continuum Plots|Убрать графики континуума|Kontinuumsdiagramme entfernen|Effacer les tracés du continuum|連続スペクトルのグラフを消去|清除连续谱曲线|清除連續譜曲線
+Left Pane|Левая панель|Linker Bereich|Volet gauche|左ペイン|左侧窗格|左側窗格
+Right Pane|Правая панель|Rechter Bereich|Volet droit|右ペイン|右侧窗格|右側窗格
+Copy to clipboard|Копировать в буфер обмена|In Zwischenablage kopieren|Copier dans le presse-papiers|クリップボードにコピー|复制到剪贴板|複製到剪貼簿
+Language|Язык|Sprache|Langue|言語|语言|語言
+System language|Язык системы|Systemsprache|Langue du système|システムの言語|系统语言|系統語言
+Restart OES Toolbox to apply the language change.|Перезапустите OES Toolbox, чтобы сменить язык.|Starten Sie OES Toolbox neu, um die Sprache zu wechseln.|Redémarrez OES Toolbox pour appliquer la nouvelle langue.|言語の変更を適用するには OES Toolbox を再起動してください。|重启 OES Toolbox 以应用语言更改。|重啟 OES Toolbox 以應用語言更改。
+About OES toolbox|Об OES Toolbox|Über OES Toolbox|À propos d’OES Toolbox|OES Toolbox について|关于 OES Toolbox|關於 OES Toolbox
+Optical emission spectroscopy of low-temperature plasmas.|Оптическая эмиссионная спектроскопия низкотемпературной плазмы.|Optische Emissionsspektroskopie von Niedertemperaturplasmen.|Spectroscopie d’émission optique des plasmas à basse température.|低温プラズマの発光分光分析。|低温等离子体光学发射光谱分析。|低溫等離子體光學發射光譜分析。
+Version {version}|Версия {version}|Version {version}|Version {version}|バージョン {version}|版本 {version}|版本 {version}
+wavelength / nm|длина волны / нм|Wellenlänge / nm|longueur d’onde / nm|波長 / nm|波长 / nm|波長 / nm
+Open background file|Открыть файл фона|Hintergrunddatei öffnen|Ouvrir le fichier de fond|バックグラウンドファイルを開く|打开背景文件|開啟背景檔案
+Background|Фон|Hintergrund|Fond|バックグラウンド|背景|背景
+Pick background ROI|Выбрать область фона|Hintergrund-ROI auswählen|Choisir la ROI de fond|バックグラウンドの ROI を選択|选择背景 ROI|選擇背景 ROI
+Pick ROI index|Номер области|ROI-Index auswählen|Choisir l’indice de la ROI|ROI の番号を選択|选择 ROI 索引|選擇 ROI 索引
+Pick background spectrum|Выбрать фоновый спектр|Hintergrundspektrum auswählen|Choisir le spectre de fond|バックグラウンドスペクトルを選択|选择背景光谱|選擇背景光譜
+Pick index of spectrum from file (out of {count})|Выберите номер спектра в файле (всего {count})|Spektrumindex aus der Datei wählen ({count} verfügbar)|Choisir l’indice du spectre dans le fichier ({count} au total)|ファイル内のスペクトル番号を選択（全 {count} 件）|选择文件中的光谱索引（共 {count} 条）|選擇檔案中的光譜索引（共 {count} 條）
+Active background spectrum|Текущий фоновый спектр|Aktives Hintergrundspektrum|Spectre de fond actif|使用中のバックグラウンドスペクトル|当前使用的背景光谱|當前使用的背景光譜
+Could not load data from {file}|Не удалось загрузить данные из {file}|Daten aus {file} konnten nicht geladen werden|Impossible de charger les données de {file}|{file} からデータを読み込めませんでした|无法从 {file} 加载数据|無法從 {file} 載入資料
+Loaded {file}|Файл {file} загружен|{file} geladen|{file} chargé|{file} を読み込みました|已加载 {file}|已載入 {file}
+Reload this file|Перезагрузить этот файл|Diese Datei neu laden|Recharger ce fichier|このファイルを再読み込み|重新加载此文件|重新載入此檔案
+Use as background|Использовать как фон|Als Hintergrund verwenden|Utiliser comme fond|バックグラウンドに使用|用作背景|用作背景
+Reset background|Сбросить фон|Hintergrund zurücksetzen|Réinitialiser le fond|バックグラウンドをリセット|重置背景|重置背景
+Clear this item|Убрать этот элемент|Diesen Eintrag entfernen|Retirer cet élément|この項目を取り除く|移除此项|移除此項
+Clear selected|Убрать выделенные|Ausgewählte entfernen|Retirer la sélection|選択項目を取り除く|移除选中项|移除選中項
+Clear not selected|Убрать невыделенные|Nicht ausgewählte entfernen|Retirer les éléments non sélectionnés|未選択の項目を取り除く|移除未选中项|移除未選中項
+Clear not checked|Убрать неотмеченные|Nicht markierte entfernen|Retirer les éléments non cochés|チェックしていない項目を取り除く|移除未勾选项|移除未勾選項
+Clear all|Убрать всё|Alle entfernen|Tout retirer|すべて取り除く|全部移除|全部移除
+Plot row|Построить график для строки|Zeile plotten|Tracer la ligne|行を描画|绘制此行|繪製此行
+Remove row|Удалить строку|Zeile entfernen|Supprimer la ligne|行を削除|删除此行|刪除此行
+Clear table|Очистить таблицу|Tabelle leeren|Vider la table|表を消去|清空表格|清空表格
+Open calibration file|Открыть файл калибровки|Kalibrierdatei öffnen|Ouvrir le fichier d’étalonnage|校正ファイルを開く|打开校准文件|開啟校準檔案
+Calibration file already exists|Файл калибровки уже существует|Kalibrierdatei ist bereits vorhanden|Le fichier d’étalonnage existe déjà|校正ファイルは既にあります|校准文件已存在|校準檔案已存在
+Calibration file {file} already exists. Replace it?|Файл калибровки {file} уже существует. Заменить его?|Die Kalibrierdatei {file} ist vorhanden. Möchten Sie sie ersetzen?|Le fichier d’étalonnage {file} existe déjà. Le remplacer ?|校正ファイル {file} は既にあります。置き換えますか？|校准文件 {file} 已存在。是否替换？|校準檔案 {file} 已存在。是否替換？
+Invalid calibration file format|Неверный формат файла калибровки|Ungültiges Kalibrierdateiformat|Format de fichier d’étalonnage invalide|校正ファイルの形式が無効|校准文件格式无效|校準檔案格式無效
+Use a readable text file with two columns: wavelength in nm and relative spectrometer sensitivity (proportional to photons/s). Use a decimal point and separate columns with a tab or comma.|Используйте текстовый файл с двумя столбцами: длина волны в нм и относительная чувствительность спектрометра (пропорциональна числу фотонов/с). Десятичный разделитель — точка, разделитель столбцов — табуляция или запятая.|Verwenden Sie eine lesbare Textdatei mit zwei Spalten: Wellenlänge in nm und relative Spektrometerempfindlichkeit (proportional zu Photonen/s). Verwenden Sie einen Dezimalpunkt und Tabulator oder Komma als Spaltentrenner.|Utilisez un fichier texte lisible à deux colonnes : longueur d’onde en nm et sensibilité relative du spectromètre (proportionnelle aux photons/s). Utilisez un point décimal et séparez les colonnes par une tabulation ou une virgule.|波長（nm）と分光器の相対感度（光子数/秒に比例）を記録した 2 列のテキストファイルを使用してください。小数点にはピリオドを使い、列はタブまたはコンマで区切ってください。|请使用可读的两列文本文件：波长（nm）和光谱仪的相对灵敏度（与光子数/秒成正比）。小数点使用点号，两列之间用制表符或逗号分隔。|請使用可讀的兩列文字檔案：波長（nm）和光譜儀的相對靈敏度（與光子數/秒成正比）。小數點使用點號，兩列之間用製表符或逗號分隔。
+Text file (tab-separated)|Текстовый файл (табуляция)|Textdatei (tabulatorgetrennt)|Fichier texte (tabulations)|テキストファイル（タブ区切り）|文本文件（制表符分隔）|文字檔案（製表符分隔）
+Text file (comma-separated)|Текстовый файл (запятые)|Textdatei (kommagetrennt)|Fichier texte (virgules)|テキストファイル（コンマ区切り）|文本文件（逗号分隔）|文字檔案（逗號分隔）
+Save File|Сохранить файл|Datei speichern|Enregistrer le fichier|ファイルを保存|保存文件|儲存檔案
+Error saving file|Ошибка сохранения файла|Fehler beim Speichern|Erreur d’enregistrement|ファイル保存エラー|保存文件出错|儲存檔案出錯
+Could not save {file}: {error}|Не удалось сохранить {file}: {error}|{file} konnte nicht gespeichert werden: {error}|Impossible d’enregistrer {file} : {error}|{file} を保存できませんでした：{error}|无法保存 {file}：{error}|無法儲存 {file}：{error}
+Export plotted data|Экспорт данных графика|Diagrammdaten exportieren|Exporter les données du tracé|プロットデータをエクスポート|导出曲线数据|匯出曲線資料
+Save plotted data|Сохранить данные графика|Diagrammdaten speichern|Enregistrer les données du tracé|プロットデータを保存|保存曲线数据|儲存曲線資料
+Export {table}|Экспорт: {table}|Exportieren: {table}|Exporter : {table}|エクスポート：{table}|导出 {table}|匯出 {table}
+Export options|Параметры экспорта|Exporteinstellungen|Options d’exportation|エクスポート設定|导出选项|匯出選項
+File export/save options|Параметры экспорта и сохранения|Optionen für Export und Speicherung|Options d’exportation et d’enregistrement|エクスポート・保存設定|导出和保存设置|匯出和儲存設定
+Export data|Экспорт данных|Daten exportieren|Exporter les données|データをエクスポート|导出数据|匯出資料
+Export data (OES-toolbox)|Экспорт данных (OES Toolbox)|Daten exportieren (OES Toolbox)|Exporter les données (OES Toolbox)|データをエクスポート (OES Toolbox)|导出数据（OES Toolbox）|匯出資料（OES Toolbox）
+Save (preserve read support)|Сохранить с возможностью повторного открытия|Speichern zum späteren Öffnen|Enregistrer pour pouvoir rouvrir|再読み込み可能な形式で保存|保存为可重新读取的格式|儲存為可重新讀取的格式
+Failed to export file|Не удалось экспортировать файл|Dateiexport fehlgeschlagen|Échec de l’exportation du fichier|ファイルをエクスポートできませんでした|文件导出失败|檔案匯出失敗
+Unsupported export selection.|Выбран неподдерживаемый тип экспорта.|Diese Exportauswahl wird nicht unterstützt.|Cette option d’exportation n’est pas prise en charge.|このエクスポート形式には対応していません。|不支持所选导出方式。|不支援所選匯出方式。
+Matplotlib styles|Стили Matplotlib|Matplotlib-Stile|Styles Matplotlib|Matplotlib のスタイル|Matplotlib 样式|Matplotlib 樣式
+Layout engine|Компоновка|Layout-Engine|Moteur de mise en page|レイアウト方式|布局方式|佈局方式
+Legend|Легенда|Legende|Légende|凡例|图例|圖例
+Legend names|Подписи в легенде|Legendennamen|Libellés de la légende|凡例の名前|图例名称|圖例名稱
+Legend location|Расположение легенды|Legendenposition|Position de la légende|凡例の位置|图例位置|圖例位置
+Legend handle length|Длина образца линии в легенде|Länge des Liniensymbols|Longueur du symbole dans la légende|凡例の線の長さ|图例线段长度|圖例線段長度
+From style|Из стиля|Aus Stil|Selon le style|スタイルに従う|使用样式设置|使用樣式設定
+Full|Полные|Vollständig|Complets|完全|完整|完整
+Short|Сокращённые|Kurz|Abrégés|短縮|简短|簡短
+Best|Автоматически|Automatisch|Automatique|自動|自动|自動
+Upper left|Слева вверху|Oben links|En haut à gauche|左上|左上|左上
+Upper right|Справа вверху|Oben rechts|En haut à droite|右上|右上|右上
+Lower left|Слева внизу|Unten links|En bas à gauche|左下|左下|左下
+Lower right|Справа внизу|Unten rechts|En bas à droite|右下|右下|右下
+Select a plot as the export target.|Выберите график для экспорта.|Wählen Sie ein Diagramm als Exportziel.|Sélectionnez un graphique à exporter.|エクスポートするグラフを選択してください。|请选择要导出的图形。|請選擇要匯出的圖形。
+Find spectral peaks…|Найти спектральные пики…|Spektralpeaks suchen…|Détecter les pics spectraux…|スペクトルピークを検出…|检测光谱峰值…|檢測光譜峰值…
+Spectral peaks|Спектральные пики|Spektralpeaks|Pics spectraux|スペクトルピーク|光谱峰值|光譜峰值
+Plot a measured spectrum first.|Сначала постройте график измеренного спектра.|Zeichnen Sie zuerst ein gemessenes Spektrum.|Tracez d’abord un spectre mesuré.|先に測定スペクトルを描画してください。|请先绘制测量光谱。|請先繪製測量光譜。
+Minimum prominence (% of each spectrum’s intensity range)|Минимальная выраженность пика (% диапазона интенсивности каждого спектра)|Mindestprominenz (% der Intensitätsspanne je Spektrum)|Proéminence minimale (% de la plage d’intensité de chaque spectre)|最低プロミネンス（各スペクトルの強度範囲に対する %）|最小峰显著度（各光谱强度范围的百分比）|最小峰顯著度（各光譜強度範圍的百分比）
+No peaks met the prominence threshold.|Нет пиков выше заданного порога выраженности.|Kein Peak erreicht die Prominenzschwelle.|Aucun pic n’atteint le seuil de proéminence.|しきい値を満たすピークはありません。|没有峰达到指定的显著度阈值。|沒有峰達到指定的顯著度閾值。
+Spectrum|Спектр|Spektrum|Spectre|スペクトル|光谱|光譜
+Wavelength [nm]|Длина волны [нм]|Wellenlänge [nm]|Longueur d’onde [nm]|波長 [nm]|波长 [nm]|波長 [nm]
+Prominence|Выраженность|Prominenz|Proéminence|プロミネンス|峰显著度|峰顯著度
+Width at half prominence [nm]|Ширина на половине выраженности [нм]|Breite bei halber Prominenz [nm]|Largeur à mi-proéminence [nm]|半プロミネンス幅 [nm]|半显著度宽度 [nm]|半顯著度寬度 [nm]
+Export peak list…|Экспорт списка пиков…|Peakliste exportieren…|Exporter la liste des pics…|ピーク一覧をエクスポート…|导出峰值列表…|匯出峰值列表…
+Tools|Инструменты|Werkzeuge|Outils|ツール|工具|工具
+Scan|Скан|Scan|Balayage|スキャン|扫描|掃描

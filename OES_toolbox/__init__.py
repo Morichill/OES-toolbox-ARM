@@ -9,9 +9,11 @@ import sys
 from importlib import metadata
 
 from ._version import __version__
+from .i18n import install_language
 
 def main():
     app = QApplication(sys.argv)
+    install_language(app)
     if sys.platform == 'win32':
         try:
             app.setStyle('windowsvista')

@@ -1,4 +1,4 @@
-name: Windows 11 ARM64
+name: Windows 11 installers
 
 on:
   push:
@@ -10,7 +10,17 @@ permissions:
 
 jobs:
   build:
-    runs-on: windows-11-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-11-arm
+            arch: ARM64
+            python: cpython-3.13.12-windows-aarch64-none
+          - runner: windows-2025
+            arch: x64
+            python: cpython-3.13.12-windows-x86_64-none
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +32,7 @@ jobs:
           enable-cache: false
       - name: Set up native Python 3.13
         run: |
-          uv venv --seed --python cpython-3.13.12-windows-aarch64-none env
+          uv venv --seed --python ${{ matrix.python }} env
           (Resolve-Path env/Scripts).Path | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Install test dependencies
         run: >-
@@ -30,21 +40,21 @@ jobs:
       - name: Run existing tests
         run: python -m pytest -q
       - name: Build and verify portable application
-        run: ./scripts/build-windows-arm64.ps1
+        run: ./scripts/build-windows-arm64.ps1 -Architecture ${{ matrix.arch }}
       - name: Build installer
-        run: ./scripts/build-windows-installer.ps1
+        run: ./scripts/build-windows-installer.ps1 -Architecture ${{ matrix.arch }}
       - name: Test installation and uninstallation
-        run: ./scripts/test-windows-installer.ps1
+        run: ./scripts/test-windows-installer.ps1 -Architecture ${{ matrix.arch }}
       - uses: actions/upload-artifact@v4
         with:
-          name: OES-toolbox-Windows-ARM64-Installer
+          name: OES-toolbox-Windows-${{ matrix.arch }}-Installer
           path: |
-            dist/OES-Toolbox-Windows-ARM64-Setup.exe
-            dist/OES-Toolbox-Windows-ARM64-Setup.exe.sha256
+            dist/OES-Toolbox-Windows-${{ matrix.arch }}-Setup.exe
+            dist/OES-Toolbox-Windows-${{ matrix.arch }}-Setup.exe.sha256
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: OES-toolbox-Windows-ARM64
-          path: dist/OES-toolbox-Windows-ARM64.zip
+          name: OES-toolbox-Windows-${{ matrix.arch }}
+          path: dist/OES-toolbox-Windows-${{ matrix.arch }}.zip
           if-no-files-found: error

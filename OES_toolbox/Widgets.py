@@ -8,6 +8,7 @@ import qtawesome as qta
 
 from OES_toolbox.file_handling import FileLoader, SpectraDataset
 from OES_toolbox.logger import Logger
+from OES_toolbox.i18n import tr
 
 from typing import TYPE_CHECKING
 from collections.abc import Callable
@@ -280,7 +281,7 @@ class SpectrumTreeItem(QTreeWidgetItem):
             if is_external:
                 bg.setIcon(0,self._ICON_BG)
                 self.setIcon(0,self._ICON_BG_ACTIVE)
-                bg.setStatusTip(0,"Active background spectrum")
+                bg.setStatusTip(0, tr("Active background spectrum"))
         else:
             self._internal_bg = bg_values
         self.graph.setData(self.x, self.y)

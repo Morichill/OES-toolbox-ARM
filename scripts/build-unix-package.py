@@ -1,0 +1,123 @@
+"""Build a self-contained macOS DMG or Linux DEB using uv's managed Python."""
+
+import argparse
+import plistlib
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+
+REPO = Path(__file__).resolve().parents[1]
+DIST = REPO / "dist"
+APP_NAME = "OES Toolbox"
+INSTALL_DIR = Path("/opt/oes-toolbox")
+
+
+def prepare_runtime(destination):
+    runtime = destination / "runtime"
+    shutil.copytree(sys.base_prefix, runtime, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
+    interpreter = runtime / "bin/python3"
+    packages = runtime / f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages"
+    subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:", "--no-binary=sif-parser",
+                    "--target", packages, REPO], check=True)
+    shutil.copyfile(REPO / "LICENSE", destination / "LICENSE")
+    subprocess.run([interpreter, "-I", REPO / "tests/smoke_desktop.py", platform.machine()], check=True)
+
+
+def create_launcher(path, runtime_dir):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f'''#!/bin/sh
+exec "{runtime_dir}/bin/python3" -I -m OES_toolbox "$@"
+''', encoding="utf-8")
+    path.chmod(0o755)
+
+
+def make_dmg(stage, version):
+    contents = stage / f"{APP_NAME}.app" / "Contents"
+    resources = contents / "Resources"
+    resources.mkdir(parents=True)
+    launcher = contents / "MacOS" / "oes-toolbox"
+    create_launcher(launcher, '$(cd "$(dirname "$0")/../Resources" && pwd)/runtime')
+    iconset = stage / "OES.iconset"
+    iconset.mkdir()
+    for size in (16, 32, 128, 256, 512):
+        for scale in (1, 2):
+            resolution = str(size * scale)
+            suffix = "@2x" if scale == 2 else ""
+            subprocess.run(["sips", "-z", resolution, resolution, REPO / "icon.png", "--out",
+                            iconset / f"icon_{size}x{size}{suffix}.png"], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["iconutil", "-c", "icns", iconset, "-o", resources / "OES.icns"], check=True)
+    shutil.rmtree(iconset)
+    with (contents / "Info.plist").open("wb") as handle:
+        plistlib.dump({
+            "CFBundleName": APP_NAME, "CFBundleDisplayName": APP_NAME, "CFBundlePackageType": "APPL",
+            "CFBundleIdentifier": "com.oes-toolbox.desktop", "CFBundleExecutable": launcher.name,
+            "CFBundleShortVersionString": version, "CFBundleVersion": version, "CFBundleIconFile": "OES.icns",
+            "NSHighResolutionCapable": True, "CFBundleLocalizations": ["en", "ru", "de", "fr", "ja", "zh-Hans", "zh-Hant"],
+        }, handle)
+    prepare_runtime(resources)
+    app = contents.parent
+    subprocess.run(["codesign", "--force", "--deep", "--sign", "-", app], check=True)
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
+    (stage / "Applications").symlink_to("/Applications")
+    output = DIST / f"OES-Toolbox-macOS-{platform.machine()}.dmg"
+    subprocess.run(["hdiutil", "create", "-ov", "-format", "UDZO", "-volname", APP_NAME,
+                    "-srcfolder", stage, output], check=True)
+    subprocess.run(["hdiutil", "verify", output], check=True)
+
+
+def make_deb(stage, version):
+    arch = {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()]
+    app = stage / INSTALL_DIR.relative_to("/")
+    app.mkdir(parents=True)
+    prepare_runtime(app)
+    create_launcher(stage / "usr/bin/oes-toolbox", INSTALL_DIR / "runtime")
+    applications = stage / "usr/share/applications"
+    applications.mkdir(parents=True)
+    (applications / "oes-toolbox.desktop").write_text("""[Desktop Entry]
+Type=Application
+Name=OES Toolbox
+Comment=Optical emission spectroscopy of low-temperature plasmas
+Exec=oes-toolbox
+Icon=oes-toolbox
+Terminal=false
+Categories=Science;Education;
+""", encoding="utf-8")
+    icon = stage / "usr/share/pixmaps/oes-toolbox.png"
+    icon.parent.mkdir(parents=True)
+    shutil.copyfile(REPO / "icon.png", icon)
+    control = stage / "DEBIAN"
+    control.mkdir()
+    (control / "control").write_text(f"""Package: oes-toolbox
+Version: {version}
+Architecture: {arch}
+Maintainer: OES Toolbox contributors <https://github.com/Morichill/OES-toolbox-ARM>
+Section: science
+Priority: optional
+Depends: libc6 (>= 2.39), libgl1, libegl1, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render-util0, libxcb-xinerama0
+Description: Optical emission spectroscopy of low-temperature plasmas
+ OES Toolbox identifies emission lines and fits molecular and continuum spectra.
+""", encoding="utf-8")
+    subprocess.run(["dpkg-deb", "--root-owner-group", "--build", stage,
+                    DIST / f"oes-toolbox_{version}_{arch}.deb"], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", default="1.1.0")
+    args = parser.parse_args()
+    if sys.prefix == sys.base_prefix:
+        parser.error("Run from a virtual environment based on uv-managed Python.")
+    DIST.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="oes-toolbox-") as stage:
+        build = {"Darwin": make_dmg, "Linux": make_deb}[platform.system()]
+        root = Path(stage)
+        root.chmod(0o755)
+        build(root, args.version)
+
+
+if __name__ == "__main__":
+    main()

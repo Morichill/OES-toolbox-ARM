@@ -32,6 +32,8 @@ from OES_toolbox.logger import Logger
 from OES_toolbox.lazy_import import lazy_import
 from OES_toolbox.file_handling import FileLoader
 from OES_toolbox.exporters import FileExport, OESMatplotlibExporter
+from OES_toolbox.i18n import add_language_menu, tr
+from OES_toolbox.peak_dialog import show_spectral_peaks
 
 from importlib.metadata import metadata
 scipy = lazy_import("scipy")
@@ -43,25 +45,25 @@ pg.setConfigOption('foreground', 'k')
 pg.setConfigOptions(antialias=True)
 
 
-INVALID_CALIB_TXT = (
-    "Invalid calibration file format",
-    ("Invalid or unreadable calibration file.\n"
-    "Please make sure that the file is a text file which contains only two columns.\n"
-    "The wavelength must be in nm and the sensitivity of the spectrometer in arbitrary units, representing the photon count per second.\n"
-    "The file must use a point as the decimal character and either a tab or comma as the delimiter between the two columns."
-))
+def warn_invalid_calibration(parent):
+    QMessageBox.warning(parent, tr("Invalid calibration file format"), tr(
+        "Use a readable text file with two columns: wavelength in nm and relative spectrometer sensitivity "
+        "(proportional to photons/s). Use a decimal point and separate columns with a tab or comma."
+    ))
 
 
 class about_dialog(QDialog):
     def __init__(self):
         super().__init__()
         m = metadata("OES_toolbox")
-        self.setWindowTitle("About OES toolbox")
+        self.setWindowTitle(tr("About OES toolbox"))
 
-        msg = (f"OES toolbox - Helping out with optical emission spectroscopy of low-temperature plasmas.\n"
-        "Powered by owl, Moose/MassiveOES, astroquery and others.\n\n"
-        f"Version: {m['version']}\n\n"
-        f"{m['License-Expression']} License - Copyright (c) 2024 Julian Held")
+        msg = "\n".join((
+            tr("Optical emission spectroscopy of low-temperature plasmas."),
+            "owl · Moose/MassiveOES · astroquery",
+            tr("Version {version}").format(version=m["version"]),
+            f"{m['License-Expression']} · © 2024 Julian Held",
+        ))
         for url in m.get_all("Project-URL"):
             category,link = url.split(', ')
             msg += f"\n{category}: {link}\n"
@@ -98,6 +100,10 @@ class Window(QMainWindow):
         
         # prepare config and data files
         self.conf = QSettings("OES toolbox", "OES toolbox")
+        add_language_menu(self)
+        tools_menu = QMenu(tr("Tools"), self)
+        self.menuBar().insertMenu(self.menuAbout.menuAction(), tools_menu)
+        tools_menu.addAction(tr("Find spectral peaks…"), lambda: show_spectral_peaks(self))
         self.roaming_path = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
         self.cal_path = os.path.join(self.roaming_path, 'calibration')
         if not os.path.exists(self.roaming_path):
@@ -109,8 +115,8 @@ class Window(QMainWindow):
         self.max_child_plot = 8
         
         # center plot
-        self.specplot.setLabel("left", "intensity")
-        self.specplot.setLabel("bottom", "wavelength / nm")
+        self.specplot.setLabel("left", tr("intensity"))
+        self.specplot.setLabel("bottom", tr("wavelength / nm"))
         right_ax = pg.AxisItem("right",linkView=self.specplot.getViewBox(), showValues=False)
         top_ax = pg.AxisItem("top",linkView=self.specplot.getViewBox(), showValues=False)
         right_ax.setWidth(7)
@@ -141,21 +147,21 @@ class Window(QMainWindow):
         self.file_list.currentItemChanged.connect(self.on_current_item_changed)
         self.file_list.header().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.clear_file_list.clicked.connect(self.actionClearFiles.trigger)
-        self.actionClearFiles.triggered.connect(self.on_file_clear_action)
+        self.actionClearFiles.triggered.connect(lambda: self.on_file_clear_action("all"))
         self.file_list.keyPressEvent = self.file_list_keys
         self.bg_internal_check.hide()
         self.bg_internal_check.stateChanged.connect(self.update_spec)
         self.bg_extra_check.checkStateChanged.connect(self.on_bg_check_change) # stateChanged is deprecated
-        self.reload_file_btn.clicked.connect(lambda: self.on_reload_file_action(self.file_list.selectedItems()[0]))
-        self.clear_file_btn.clicked.connect(self.on_file_clear_action)
+        self.reload_file_btn.clicked.connect(self.reload_current_file)
+        self.clear_file_btn.clicked.connect(lambda: self.on_file_clear_action("selected"))
         
         # self.bg_extra_ledit.num = 0
         self.file_list.customContextMenuRequested.connect(self.file_rightClick)
         self.file_list.viewport().installEventFilter(self)
 
         # help menu
-        self.actionDocumentation.triggered.connect(lambda: webbrowser.open('https://github.com/mimurrayy/OES-toolbox/wiki'))
-        self.actionHow_to_cite.triggered.connect(lambda: webbrowser.open('https://github.com/mimurrayy/OES-toolbox/wiki/How-to-cite'))
+        self.actionDocumentation.triggered.connect(lambda: webbrowser.open('https://github.com/Julian-Held/OES-toolbox/wiki'))
+        self.actionHow_to_cite.triggered.connect(lambda: webbrowser.open('https://github.com/Julian-Held/OES-toolbox/wiki/How-to-cite'))
         self.actionAbout.triggered.connect(lambda: about_dialog().exec())
 
         # spectromter settings
@@ -179,7 +185,8 @@ class Window(QMainWindow):
         self.ident_Te.hide()
         self.ident_Te_label.hide()
         self.ident_int_cbox.currentIndexChanged.connect(self.ident.ident_int_changed)
-        self.action_export_ident_table.triggered.connect(lambda : FileExport.save_table(self.ident_table))
+        self.action_export_ident_table.triggered.connect(lambda: FileExport.save_table(
+            self.ident_table, "NIST data", tr("NIST Ident. Table")))
         self.ident_clear.clicked.connect(self.actionClear_Ident_Plots.triggered)
         self.actionClear_Ident_Plots.triggered.connect(self.ident.clear_spec_ident)
 
@@ -189,7 +196,8 @@ class Window(QMainWindow):
         self.show_continuum_btn.clicked.connect(self.cont.plot_continuum0)
         self.fit_continuum_btn.clicked.connect(self.cont.fit_continuum)
         self.cont_save_btn.clicked.connect(self.action_export_continuum_fit_results.trigger)
-        self.action_export_continuum_fit_results.triggered.connect(lambda: FileExport.save_table(self.cont_fit_results_table))
+        self.action_export_continuum_fit_results.triggered.connect(lambda: FileExport.save_table(
+            self.cont_fit_results_table, "continuum emission", tr("Continuum Fit Results")))
         self.clear_continuum_btn.clicked.connect(self.actionClear_Continuum_Plots.trigger)
         self.actionClear_Continuum_Plots.triggered.connect(self.cont.clear_continuum)
         self.cont_clear_data_btn.clicked.connect(self.actionClear_Continuum_Table.trigger)
@@ -203,7 +211,8 @@ class Window(QMainWindow):
         self.mol_clear_btn.clicked.connect(self.actionClear_Molecule_Plots.trigger)
         self.actionClear_Molecule_Plots.triggered.connect(self.mol.clear_spec)
         self.mol_save_btn.clicked.connect(self.action_export_molecule_fit_results.trigger)
-        self.action_export_molecule_fit_results.triggered.connect(lambda: FileExport.save_table(self.mol_fit_results_table))
+        self.action_export_molecule_fit_results.triggered.connect(lambda: FileExport.save_table(
+            self.mol_fit_results_table, "molecular band emission fit", tr("Molecule Fit Results")))
         self.mol_clear_data_btn.clicked.connect(self.actionClear_Molecule_Table.trigger)
         self.actionClear_Molecule_Table.triggered.connect(self.mol.clear_table)
         self.mol_fit_results_table.customContextMenuRequested.connect(self.mol.fit_results_rightClick)
@@ -328,14 +337,15 @@ class Window(QMainWindow):
         This loads data, creates a SpectrumTreeItem and associates it with the currently active spectra.
         The SpectrumTreeItem is not added to the file tree however, and the background spectrum will not be plotted (or be plottable).
         """
-        path,filter = QFileDialog.getOpenFileName(caption='Open background file')
+        path,filter = QFileDialog.getOpenFileName(caption=tr("Open background file"))
         path = Path(path).resolve()
         if path.exists() & path.is_file():
             from OES_toolbox.file_handling import FileLoader
             data = FileLoader.open_any_spectrum(path)
-            item = SpectrumTreeItem(path,label='Background')
+            item = SpectrumTreeItem(path,label=tr("Background"))
             if len(data)>1:
-                roi_idx, accepted =  QInputDialog.getInt(self,"Pick background ROI","Pick ROI index",min=0,max=len(data)-1)
+                roi_idx, accepted = QInputDialog.getInt(self, tr("Pick background ROI"), tr("Pick ROI index"),
+                                                        min=0, max=len(data)-1)
                 if not accepted:
                     return
             else:
@@ -343,8 +353,8 @@ class Window(QMainWindow):
             if np.ndim(data[roi_idx].y)>1:
                 idx,accepted = QInputDialog.getInt(
                     self,
-                    "Pick background spectrum", 
-                    f"Pick index of spectrum from file (out of {data[roi_idx].shape[1]})", 
+                    tr("Pick background spectrum"),
+                    tr("Pick index of spectrum from file (out of {count})").format(count=data[roi_idx].shape[1]),
                     min=0,
                     max=data[roi_idx].shape[1]-1
                 )
@@ -357,7 +367,7 @@ class Window(QMainWindow):
             self.on_set_background_action(item)
 
     def open_folder(self):
-        folder = QFileDialog.getExistingDirectory(caption='Open Folder')
+        folder = QFileDialog.getExistingDirectory(caption=tr("Open Folder"))
         if folder =="":
             return
         folder = Path(folder)
@@ -369,7 +379,7 @@ class Window(QMainWindow):
         self.file_list.expandItem(item)
     
     def open_files(self):
-        files,filter = QFileDialog.getOpenFileNames(caption='Open Files')
+        files,filter = QFileDialog.getOpenFileNames(caption=tr("Open Files"))
         for f in files:
             item = SpectrumTreeItem(Path(f),label="", is_content=False)
             self.file_list.addTopLevelItem(item)
@@ -470,7 +480,7 @@ class Window(QMainWindow):
             if isinstance(current._external_bg, SpectrumTreeItem):
                 bg_path = current._external_bg.name()
                 current._external_bg.setIcon(0,current._ICON_BG)
-                current._external_bg.setStatusTip(0,"Active background spectrum")
+                current._external_bg.setStatusTip(0, tr("Active background spectrum"))
             else:
                 bg_path = ""
                 if current.is_file_node_item:
@@ -517,9 +527,9 @@ class Window(QMainWindow):
             try:
                 this_item.load_data()
             except (AttributeError,UnboundLocalError, EncodingWarning,KeyError):
-                self.status_msg.setText(f"Could not load data from {this_item.path.name}")
+                self.status_msg.setText(tr("Could not load data from {file}").format(file=this_item.path.name))
                 return
-            self.status_msg.setText(f"Loading file {this_item.path.name} complete!")
+            self.status_msg.setText(tr("Loaded {file}").format(file=this_item.path.name))
         this_item.add_to_graph()
                 
     def update_spec(self):
@@ -693,14 +703,14 @@ class Window(QMainWindow):
 
         menu = QMenu()
         
-        reload_action = QAction(qta.icon("mdi6.reload"),"Reload this file")
-        bg_action = QAction(qta.icon("mdi.layers"),"Use as background", checkable=True)
-        reset_bg_action = QAction(qta.icon("mdi.layers-off",color=("red",200)),"Reset background")
-        del_this_action = QAction("Clear this item")
-        del_selected_action = QAction("Clear selected")
-        del_unselected_action = QAction("Clear not selected")
-        del_unchecked_action = QAction("Clear not checked")
-        clear_action = QAction("Clear all")
+        reload_action = QAction(qta.icon("mdi6.reload"), tr("Reload this file"))
+        bg_action = QAction(qta.icon("mdi.layers"), tr("Use as background"), checkable=True)
+        reset_bg_action = QAction(qta.icon("mdi.layers-off",color=("red",200)), tr("Reset background"))
+        del_this_action = QAction(tr("Clear this item"))
+        del_selected_action = QAction(tr("Clear selected"))
+        del_unselected_action = QAction(tr("Clear not selected"))
+        del_unchecked_action = QAction(tr("Clear not checked"))
+        clear_action = QAction(tr("Clear all"))
         
         if file_item.is_file_node_item:
             menu.addAction(reload_action)
@@ -716,7 +726,7 @@ class Window(QMainWindow):
                                 isinstance(file_item._external_bg ,SpectrumTreeItem)):
             menu.addAction(reset_bg_action)
         
-        menu_clear = menu.addMenu("Clear")
+        menu_clear = menu.addMenu(tr("Clear"))
         menu_clear.addAction(del_this_action)
         menu_clear.addAction(del_selected_action)
         menu_clear.addAction(del_unselected_action)
@@ -724,11 +734,11 @@ class Window(QMainWindow):
         menu_clear.addAction(clear_action)
 
         bg_action.triggered.connect(lambda: self.on_set_background_action(file_item))
-        clear_action.triggered.connect(self.on_file_clear_action)
+        clear_action.triggered.connect(lambda: self.on_file_clear_action("all"))
         del_this_action.triggered.connect(file_item.remove)
-        del_selected_action.triggered.connect(self.on_file_clear_action)
-        del_unselected_action.triggered.connect(self.on_file_clear_action)
-        del_unchecked_action.triggered.connect(self.on_file_clear_action)
+        del_selected_action.triggered.connect(lambda: self.on_file_clear_action("selected"))
+        del_unselected_action.triggered.connect(lambda: self.on_file_clear_action("unselected"))
+        del_unchecked_action.triggered.connect(lambda: self.on_file_clear_action("unchecked"))
         reset_bg_action.triggered.connect(lambda: self.on_set_background_action(None))
 
         menu.exec(QtGui.QCursor.pos())
@@ -745,14 +755,12 @@ class Window(QMainWindow):
             iterator += 1
 
 
-    def on_file_clear_action(self,*args): 
+    def on_file_clear_action(self, scope):
         """"Handle clearing (a subset of) files and spectra in response to an action."""
-        triggered_by = self.sender().text()
-        self.logger.info(f"Action fired: {triggered_by}")
-        match triggered_by:
-            case "Clear selected"|"Clear file":
+        match scope:
+            case "selected":
                 targets: list[SpectrumTreeItem]  = self.file_list.selectedItems()
-            case "Clear not selected":
+            case "unselected":
                 targets: list[SpectrumTreeItem] = []
                 iterator = QTreeWidgetItemIterator(self.file_list,QTreeWidgetItemIterator.IteratorFlag.Unselected)
                 while iterator.value():
@@ -761,7 +769,7 @@ class Window(QMainWindow):
                     if not is_selected:
                         targets.append(item)
                     iterator += 1
-            case "Clear not checked":
+            case "unchecked":
                 targets: list[SpectrumTreeItem] = []
                 iterator = QTreeWidgetItemIterator(self.file_list,QTreeWidgetItemIterator.IteratorFlag.NotChecked)
                 while iterator.value():
@@ -770,14 +778,19 @@ class Window(QMainWindow):
                     if not is_checked:
                         targets.append(item)
                     iterator += 1
-            case "Clear all" | "Clear Files":
+            case "all":
                 targets: list[SpectrumTreeItem] = [self.file_list.topLevelItem(i) for i in range(self.file_list.topLevelItemCount())]
             case _:
-                targets = None
+                raise ValueError(f"Unknown file selection scope: {scope}")
         for item in targets:
             current_index = self.file_list.indexFromItem(item)
             if current_index.isValid():
                 self.file_list.itemFromIndex(current_index).remove()
+
+    def reload_current_file(self):
+        selected = self.file_list.selectedItems()
+        if selected:
+            self.on_reload_file_action(selected[0])
 
     def on_reload_file_action(self, file_item:SpectrumTreeItem):
         """Reload data from disk for the specified item.
@@ -800,9 +813,9 @@ class Window(QMainWindow):
         plot_label = self.cont_fit_results_table.item(row, 0).plot_label
 
         menu = QMenu()
-        plot_action = QAction("Plot row", checkable=True)
-        del_row_action = QAction("Remove row")
-        clear_action = QAction("Clear table")
+        plot_action = QAction(tr("Plot row"), checkable=True)
+        del_row_action = QAction(tr("Remove row"))
+        clear_action = QAction(tr("Clear table"))
         
         plotted_atm = False
         for plot_item in self.specplot.listDataItems():
@@ -842,15 +855,15 @@ class Window(QMainWindow):
 
 
     def add_cal_file(self):
-        cal_file, _ = QFileDialog.getOpenFileName(caption='Open calibration file')
+        cal_file, _ = QFileDialog.getOpenFileName(caption=tr("Open calibration file"))
         if cal_file is not None:
             target = Path(self.cal_path).joinpath(Path(cal_file).name).resolve()
             already_exists = target.exists()
             if already_exists:
                 picked = QMessageBox.question(
                     self,
-                    "Calibration file already exists",
-                    f"A calibration named '{target.name}' already exists, overwrite?",
+                    tr("Calibration file already exists"),
+                    tr("Calibration file {file} already exists. Replace it?").format(file=target.name),
                     buttons = QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No
                     )
                 if picked == QMessageBox.StandardButton.No:
@@ -858,7 +871,7 @@ class Window(QMainWindow):
             # make sure the file is valid, by loading it to test it
             tmp=FileLoader._read_generic_text(cal_file)
             if np.shape(tmp)[1]!=2:
-                QMessageBox.warning(self,*INVALID_CALIB_TXT,QMessageBox.StandardButton.Ok)
+                warn_invalid_calibration(self)
                 return
             QFile.copy(cal_file, target.as_posix())
             self.cal_files_cbox.addItem(target.name)
@@ -893,7 +906,7 @@ class Window(QMainWindow):
                 self.apply_cal_check.setEnabled(True)
             except:
                 self.apply_cal_check.setEnabled(False)
-                QMessageBox.warning(self,*INVALID_CALIB_TXT,QMessageBox.StandardButton.Ok)
+                warn_invalid_calibration(self)
         else:
             self.apply_cal_check.setEnabled(False)
 

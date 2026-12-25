@@ -11,20 +11,25 @@ DefaultDirName={localappdata}\Programs\OES Toolbox
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 MinVersion=10.0.22000
-ArchitecturesAllowed=arm64
-ArchitecturesInstallIn64BitMode=arm64
+ArchitecturesAllowed={#InnoArch}
+ArchitecturesInstallIn64BitMode={#InnoArch}
 LicenseFile={#Payload}\LICENSE
 SetupIconFile=..\icon.ico
 WizardStyle=modern
 Compression=lzma2/fast
 SolidCompression=yes
-OutputBaseFilename=OES-Toolbox-Windows-ARM64-Setup
+OutputBaseFilename=OES-Toolbox-Windows-{#Architecture}-Setup
 VersionInfoVersion={#AppVersion}.0
-VersionInfoDescription=OES Toolbox Setup for Windows 11 ARM64
+VersionInfoDescription=OES Toolbox Setup for Windows 11 {#Architecture}
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
+Name: "chinesesimplified"; MessagesFile: "{#Languages}\ChineseSimplified.isl"
+Name: "chinesetraditional"; MessagesFile: "{#Languages}\ChineseTraditional.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

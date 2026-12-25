@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QFileDialog, QTreeWidgetItemIterator, QTableWidgetIt
 from PyQt6.QtCore import Qt, QObject, QThread, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6 import QtGui
+from OES_toolbox.i18n import tr
 
 file_dir = os.path.dirname(os.path.abspath(__file__))
 
@@ -377,7 +378,7 @@ class molecule_module():
             if col_count < col + 1:
                 self.mw.mol_fit_results_table.insertColumn(col_count)
             self.mw.mol_fit_results_table.setItem(count, col, QTableWidgetItem(str(round(ans[col],3))))
-            header.append("Trot / K")
+            header.append(tr("Trot / K"))
             plot_label = plot_label + " Trot=" + str(round(ans[col],0))
             col = col + 1
 
@@ -386,7 +387,7 @@ class molecule_module():
             if col_count < col + 1:
                 self.mw.mol_fit_results_table.insertColumn(col_count)
             self.mw.mol_fit_results_table.setItem(count, col, QTableWidgetItem(str(round(ans[col],3))))
-            header.append("Tvib / K")
+            header.append(tr("Tvib / K"))
             plot_label = plot_label + " Tvib=" + str(round(ans[col],0))
             col = col + 1
 
@@ -494,9 +495,9 @@ class molecule_module():
         plot_label = self.mw.mol_fit_results_table.item(row, 0).plot_label
 
         menu = QMenu()
-        plot_action = QAction("Plot row", checkable=True)
-        del_row_action = QAction("Remove row")
-        clear_action = QAction("Clear table")
+        plot_action = QAction(tr("Plot row"), checkable=True)
+        del_row_action = QAction(tr("Remove row"))
+        clear_action = QAction(tr("Clear table"))
         
         plotted_atm = False
         for plot_item in self.mw.specplot.listDataItems():
