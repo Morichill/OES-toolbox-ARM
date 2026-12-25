@@ -14,9 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             name: macOS-ARM64
-          - runner: macos-15-intel
+          - runner: macos-26-intel
             name: macOS-x64
           - runner: ubuntu-24.04
             name: Linux-x64

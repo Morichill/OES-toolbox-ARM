@@ -369,7 +369,7 @@ class molecule_module():
         self.mw.mol_fit_results_table.insertRow(count)
 
         self.mw.mol_fit_results_table.setItem(count, 0, QTableWidgetItem(label))
-        header = ["file",]
+        header = [tr("file")]
         plot_label = ""
         col = 1
 
@@ -399,7 +399,7 @@ class molecule_module():
                 if col_count < col + 1:
                     self.mw.mol_fit_results_table.insertColumn(col_count)
                 self.mw.mol_fit_results_table.setItem(count, col, QTableWidgetItem(str(round(ans[col],3))))
-                header.append("intensity " + mol_sel.label)
+                header.append(tr("intensity") + " " + mol_sel.label)
                 plot_label = plot_label + " " + mol_sel.label + " "
                 col = col + 1
 
@@ -408,7 +408,7 @@ class molecule_module():
                     if col_count < col + 1:
                         self.mw.mol_fit_results_table.insertColumn(col_count)
                     self.mw.mol_fit_results_table.setItem(count, col, QTableWidgetItem(str(round(ans[col],3))))
-                    header.append("Trot " + mol_sel.label)
+                    header.append(tr("Trot / K") + " " + mol_sel.label)
                     plot_label = plot_label + " Trot=" + str(round(ans[col],0))
                     col = col + 1
 
@@ -417,7 +417,7 @@ class molecule_module():
                     if col_count < col + 1:
                         self.mw.mol_fit_results_table.insertColumn(col_count)
                     self.mw.mol_fit_results_table.setItem(count, col, QTableWidgetItem(str(round(ans[col],3))))
-                    header.append("Tvib " + mol_sel.label)
+                    header.append(tr("Tvib / K") + " " + mol_sel.label)
                     plot_label = plot_label + " Tvib=" + str(round(ans[col],0))
                     col = col + 1
         
