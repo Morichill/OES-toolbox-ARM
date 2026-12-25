@@ -32,7 +32,7 @@ if (!$Compiler) {
         throw 'Inno Setup download checksum mismatch.'
     }
     $compilerDir = Join-Path $work.FullName 'Inno Setup'
-    $process = Start-Process -FilePath $innoSetup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$compilerDir`"") -PassThru -Wait -WindowStyle Hidden
+    $process = Start-Process -FilePath $innoSetup -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/PORTABLE=1', "/DIR=`"$compilerDir`"") -PassThru -Wait -WindowStyle Hidden
     if ($process.ExitCode -ne 0) {
         throw "Inno Setup compiler installation failed with exit code $($process.ExitCode)."
     }
