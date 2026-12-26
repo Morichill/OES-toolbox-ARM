@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import QApplication, QFileDialog, QTreeWidgetItem, \
 from PyQt6.QtCore import Qt, QSettings, \
         QStandardPaths, QFile,QTimer
 from PyQt6 import QtCore
-from PyQt6.QtGui import QAction, QImage, QPixmap
+from PyQt6.QtGui import QAction, QImage, QKeySequence, QPixmap
 from PyQt6 import sip, QtGui
 import pyqtgraph as pg
 from pyqtgraph.GraphicsScene.exportDialog import ExportDialog
@@ -33,7 +33,8 @@ from OES_toolbox.lazy_import import lazy_import
 from OES_toolbox.file_handling import FileLoader
 from OES_toolbox.exporters import FileExport, OESMatplotlibExporter
 from OES_toolbox.i18n import add_language_menu, tr
-from OES_toolbox.peak_dialog import show_spectral_peaks
+from OES_toolbox.help_viewer import HelpViewer
+from OES_toolbox.spectral_tools import show_band_integration, show_spectral_peaks
 
 from importlib.metadata import metadata
 scipy = lazy_import("scipy")
@@ -104,6 +105,7 @@ class Window(QMainWindow):
         tools_menu = QMenu(tr("Tools"), self)
         self.menuBar().insertMenu(self.menuAbout.menuAction(), tools_menu)
         tools_menu.addAction(tr("Find spectral peaks…"), lambda: show_spectral_peaks(self))
+        tools_menu.addAction(tr("Integrate spectral bands…"), lambda: show_band_integration(self))
         self.roaming_path = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
         self.cal_path = os.path.join(self.roaming_path, 'calibration')
         if not os.path.exists(self.roaming_path):
@@ -160,7 +162,10 @@ class Window(QMainWindow):
         self.file_list.viewport().installEventFilter(self)
 
         # help menu
-        self.actionDocumentation.triggered.connect(lambda: webbrowser.open('https://github.com/Julian-Held/OES-toolbox/wiki'))
+        self.actionDocumentation.setText(tr("User guide"))
+        self.actionDocumentation.setShortcut(QKeySequence.StandardKey.HelpContents)
+        self.actionDocumentation.triggered.connect(self.show_help)
+        self.help_viewer = None
         self.actionHow_to_cite.triggered.connect(lambda: webbrowser.open('https://github.com/Julian-Held/OES-toolbox/wiki/How-to-cite'))
         self.actionAbout.triggered.connect(lambda: about_dialog().exec())
 
@@ -380,10 +385,19 @@ class Window(QMainWindow):
     
     def open_files(self):
         files,filter = QFileDialog.getOpenFileNames(caption=tr("Open Files"))
+        self.open_paths(files)
+
+    def open_paths(self, files):
         for f in files:
             item = SpectrumTreeItem(Path(f),label="", is_content=False)
             self.file_list.addTopLevelItem(item)
 
+    def show_help(self):
+        if self.help_viewer is None:
+            self.help_viewer = HelpViewer(self)
+        self.help_viewer.show()
+        self.help_viewer.raise_()
+        self.help_viewer.activateWindow()
 
 ##############################################################################
 # <------------------------- general plotting -----------------------------> #
@@ -929,4 +943,8 @@ def run(app, splash):
     win = Window()
     win.show()
     splash.finish(win)
+    arguments = app.arguments()[1:]
+    win.open_paths(path for path in arguments if not path.startswith("-") and Path(path).is_file())
+    if "--show-help" in arguments:
+        win.show_help()
     sys.exit(app.exec())

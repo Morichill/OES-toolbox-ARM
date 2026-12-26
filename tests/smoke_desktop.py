@@ -14,6 +14,7 @@ from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QApplication
 
 from OES_toolbox.exporters import FileExport
+from OES_toolbox.bands import integrate_band
 from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, HAS_PYARROW, FileLoader
 from OES_toolbox.molecules import model_for_fit
 from OES_toolbox.toolbox import Window, about_dialog
@@ -45,8 +46,15 @@ def main():
         install_language(app, language)
         localized = Window()
         assert localized.menuFile.title() == load_catalog(language)["File"]
+        localized.actionDocumentation.trigger()
+        assert localized.help_viewer.isVisible()
+        assert len(localized.help_viewer.topics) == 7
+        localized.help_viewer.show_topic(4)
+        assert "A/B" in localized.help_viewer.browser.toPlainText()
+        localized.help_viewer.close()
         localized.close()
     install_language(app, "en")
+    assert integrate_band([500, 501, 503], [0, 4, 0], 500, 503) == 6
 
     fixtures = Path(__file__).with_name("test_files")
     for name in ("Andor_kinetic.sif", "Horiba.txt", "avasoft8_demo.RAW8"):

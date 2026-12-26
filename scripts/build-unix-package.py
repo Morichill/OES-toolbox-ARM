@@ -1,12 +1,15 @@
 """Build a self-contained macOS DMG or Linux DEB using uv's managed Python."""
 
 import argparse
+import hashlib
 import plistlib
 import platform
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
+from urllib.request import urlretrieve
 from pathlib import Path
 
 
@@ -14,6 +17,8 @@ REPO = Path(__file__).resolve().parents[1]
 DIST = REPO / "dist"
 APP_NAME = "OES Toolbox"
 INSTALL_DIR = Path("/opt/oes-toolbox")
+MAC_ARM_PYTHON = "cpython-3.13.12+20260303-aarch64-apple-darwin-install_only.tar.gz"
+MAC_ARM_PYTHON_SHA256 = "267592285674e21982d84f2cd0b56e13e63ce60c3e85ffb0d67a842edaf5b5e9"
 
 
 def prepare_runtime(destination):
@@ -27,6 +32,39 @@ def prepare_runtime(destination):
     subprocess.run([interpreter, "-I", REPO / "tests/smoke_desktop.py", platform.machine()], check=True)
 
 
+def prepare_macos_arm_runtime(destination):
+    """Assemble an ARM64 app on an Intel Mac using ARM64 runtime and wheels."""
+    with tempfile.TemporaryDirectory(prefix="oes-arm64-runtime-") as temp:
+        scratch = Path(temp)
+        archive = scratch / MAC_ARM_PYTHON
+        release = "https://github.com/astral-sh/python-build-standalone/releases/download/20260303"
+        urlretrieve(f"{release}/{MAC_ARM_PYTHON}", archive)
+        with archive.open("rb") as handle:
+            if hashlib.file_digest(handle, "sha256").hexdigest() != MAC_ARM_PYTHON_SHA256:
+                raise ValueError("Apple Silicon Python archive checksum mismatch")
+        with tarfile.open(archive, "r:gz") as handle:
+            handle.extractall(destination, filter="data")
+        runtime = destination / "runtime"
+        (destination / "python").rename(runtime)
+
+        wheels = scratch / "wheels"
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", wheels,
+                        REPO, "sif-parser>=0.3.5"], check=True)
+        pure_wheels = sorted(wheels.glob("*-none-any.whl"))
+        if len(pure_wheels) != 2 or len(list(wheels.glob("*.whl"))) != 2:
+            raise RuntimeError("Both locally built wheels must be architecture-independent")
+        packages = runtime / "lib/python3.13/site-packages"
+        subprocess.run(["uv", "pip", "install", "--python", sys.executable, "--python-version", "3.13.12",
+                        "--python-platform", "aarch64-apple-darwin", "--only-binary=:all:", "--target", packages,
+                        *pure_wheels], check=True)
+    shutil.copyfile(REPO / "LICENSE", destination / "LICENSE")
+    binaries = [runtime / "bin/python3.13", *runtime.rglob("*.so"), *runtime.rglob("*.dylib")]
+    if not any(path.name.startswith("QtCore.") for path in binaries):
+        raise RuntimeError("Apple Silicon runtime does not include PyQt6")
+    for binary in binaries:
+        subprocess.run(["lipo", "-verify_arch", "arm64", binary], check=True)
+
+
 def create_launcher(path, runtime_dir):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f'''#!/bin/sh
@@ -35,7 +73,7 @@ exec "{runtime_dir}/bin/python3" -I -m OES_toolbox "$@"
     path.chmod(0o755)
 
 
-def make_dmg(stage, version):
+def make_dmg(stage, version, arch):
     contents = stage / f"{APP_NAME}.app" / "Contents"
     resources = contents / "Resources"
     resources.mkdir(parents=True)
@@ -58,12 +96,15 @@ def make_dmg(stage, version):
             "CFBundleShortVersionString": version, "CFBundleVersion": version, "CFBundleIconFile": "OES.icns",
             "NSHighResolutionCapable": True, "CFBundleLocalizations": ["en", "ru", "de", "fr", "ja", "zh-Hans", "zh-Hant"],
         }, handle)
-    prepare_runtime(resources)
+    if arch == platform.machine():
+        prepare_runtime(resources)
+    else:
+        prepare_macos_arm_runtime(resources)
     app = contents.parent
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", app], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
     (stage / "Applications").symlink_to("/Applications")
-    output = DIST / f"OES-Toolbox-macOS-{platform.machine()}.dmg"
+    output = DIST / f"OES-Toolbox-macOS-{arch}.dmg"
     subprocess.run(["hdiutil", "create", "-ov", "-format", "UDZO", "-volname", APP_NAME,
                     "-srcfolder", stage, output], check=True)
     subprocess.run(["hdiutil", "verify", output], check=True)
@@ -117,16 +158,26 @@ Description: Optical emission spectroscopy of low-temperature plasmas
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.1.0")
+    parser.add_argument("--version", default="1.2.0")
+    parser.add_argument("--mac-arch", choices=("arm64", "x86_64"))
     args = parser.parse_args()
     if sys.prefix == sys.base_prefix:
         parser.error("Run from a virtual environment based on uv-managed Python.")
+    system = platform.system()
+    machine = platform.machine()
+    if args.mac_arch is not None and not (system == "Darwin" and
+            (args.mac_arch == machine or (machine == "x86_64" and args.mac_arch == "arm64"))):
+        parser.error("An ARM64 Mac package can be built on Intel Mac; other cross builds are unsupported.")
     DIST.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="oes-toolbox-") as stage:
-        build = {"Darwin": make_dmg, "Linux": make_deb}[platform.system()]
         root = Path(stage)
         root.chmod(0o755)
-        build(root, args.version)
+        if system == "Darwin":
+            make_dmg(root, args.version, args.mac_arch or machine)
+        elif system == "Linux":
+            make_deb(root, args.version)
+        else:
+            parser.error("Use the Windows PowerShell build scripts on Windows.")
 
 
 if __name__ == "__main__":

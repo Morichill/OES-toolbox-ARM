@@ -26,11 +26,20 @@ Installed apps**. It installs for the current user without administrator access.
 | --- | --- |
 | Windows 11 ARM64 or x64 | Run the matching `OES-Toolbox-Windows-…-Setup.exe` from [Windows build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml). |
 | macOS on Apple Silicon or Intel | Open the matching `.dmg` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) and drag OES Toolbox to Applications. CI images are ad-hoc signed. Trusted distribution outside the App Store requires Developer ID signing and notarization. |
-| Ubuntu 24.04 or another compatible Debian-based distribution with glibc 2.39+ | Install the matching `amd64` or `arm64` `.deb` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) with `sudo apt install ./oes-toolbox_1.1.0_amd64.deb` (substitute the actual filename). |
+| Ubuntu 24.04 or another compatible Debian-based distribution with glibc 2.39+ | Install the matching `amd64` or `arm64` `.deb` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) with `sudo apt install ./oes-toolbox_1.2.0_amd64.deb` (substitute the actual filename). |
 | Other supported desktop Linux distributions | Install this checkout with `pipx install .` using a supported native Python and the system Qt runtime libraries. Launch `OES-toolbox` from the terminal. |
 
 The built packages bundle Python and application dependencies. Linux also uses
 shared libraries provided by the system package manager.
+
+Here `x64`, `x86_64`, and `amd64` refer to 64-bit Intel/AMD systems, while
+`ARM64`, `aarch64`, and Apple Silicon refer to 64-bit Arm. 32-bit x86 and Arm
+are outside the supported platform matrix for the current Qt 6 and scientific
+dependencies. [Qt supported platforms](https://doc.qt.io/qt-6/supported-platforms.html)
+
+GitHub Actions can assemble the Apple Silicon DMG on an Intel Mac with native
+ARM64 dependencies and verify the Mach-O architectures and disk image. Request
+the native Apple Silicon runner in the workflow to run the GUI smoke test on Arm.
 
 The application starts in the system language when supported. Use **View → Language**
 to choose English, Russian, German, French, Japanese, Simplified Chinese or Traditional
@@ -40,6 +49,10 @@ Use **Tools → Find spectral peaks…** to measure peaks in the displayed spect
 The table reports wavelength, intensity, prominence and width at half prominence.
 The minimum prominence is relative to each spectrum’s intensity range. Peak
 measurements can be exported as CSV.
+
+**Tools → Integrate spectral bands…** reports signed areas on the measured
+wavelength grid with optional endpoint baseline subtraction. Enable band B to
+compare two bands using A/B. The results and analysis settings can be saved as CSV.
 
 ### Windows portable build
 
@@ -80,6 +93,17 @@ Powered by [owl](https://github.com/Julian-Held/owl), [Moose](https://github.com
 
 
 ## Documentation
+
+Open **Help → User guide** or press **F1** for the offline guide. It covers
+installation, import and calibration, atomic and molecular identification,
+peaks and band integration, continuum fitting, export, and troubleshooting.
+Windows Setup also creates a Start menu shortcut to the guide.
+
+[English](OES_toolbox/help/en.md) · [Русский](OES_toolbox/help/ru.md) ·
+[Deutsch](OES_toolbox/help/de.md) · [Français](OES_toolbox/help/fr.md) ·
+[日本語](OES_toolbox/help/ja.md) · [简体中文](OES_toolbox/help/zh_CN.md) ·
+[繁體中文](OES_toolbox/help/zh_TW.md)
+
 * [Installation](https://github.com/Julian-Held/OES-toolbox/wiki/Installation)
 * [How to cite](https://github.com/Julian-Held/OES-toolbox/wiki/How-to-cite)
 * [Usage](https://github.com/Julian-Held/OES-toolbox/wiki/Usage)

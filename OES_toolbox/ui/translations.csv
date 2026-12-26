@@ -246,3 +246,25 @@ Downsample by taking the mean of N samples.|Заменять каждые N от
 Downsample by taking the first of N samples. This method is fastest and least accurate.|Брать первый отсчёт из каждых N. Это самый быстрый и наименее точный способ.|Den ersten von jeweils N Werten übernehmen. Das Verfahren ist am schnellsten und am ungenauesten.|Prend le premier de chaque groupe de N points. Cette méthode est la plus rapide et la moins précise.|N 点ごとに先頭の点を取得します。最速ですが精度は最も低くなります。|每 N 个采样点取第一个。此法最快，但精度最低。|每 N 個取樣點取第一個。此法最快，但精度最低。
 Automatically downsample data based on the visible range. This assumes X values are uniformly spaced.|Прореживать автоматически по видимому диапазону. Требуется равномерный шаг по X.|Automatische Unterabtastung nach sichtbarem Bereich. Die X-Werte müssen gleichmäßig verteilt sein.|Sous-échantillonne automatiquement selon la plage visible. Les valeurs X doivent être espacées régulièrement.|表示範囲に応じて自動で間引きます。X 値は等間隔である必要があります。|根据可见范围自动降采样。X 值须等间距分布。|根據可見範圍自動降取樣。X 值須等間距分佈。
 Downsample data before plotting. (plot every Nth sample)|Прореживать данные перед построением, отображая каждый N-й отсчёт.|Daten vor dem Zeichnen unterabtasten und jeden N-ten Wert anzeigen.|Sous-échantillonne avant le tracé en affichant un point sur N.|描画前にデータを間引き、N 点ごとに表示します。|绘图前进行降采样，每 N 点绘制一点。|繪圖前進行降取樣，每 N 點繪製一點。
+User guide|Руководство пользователя|Benutzerhandbuch|Guide d’utilisation|ユーザーガイド|用户指南|使用者指南
+OES Toolbox Help|Справка OES Toolbox|OES Toolbox Hilfe|Aide OES Toolbox|OES Toolbox ヘルプ|OES Toolbox 帮助|OES Toolbox 幫助
+Help topics|Разделы справки|Hilfethemen|Rubriques d’aide|ヘルプ項目|帮助主题|幫助主題
+Integrate spectral bands…|Интегрировать спектральные полосы…|Spektralbänder integrieren…|Intégrer les bandes spectrales…|スペクトル帯域を積分…|积分光谱带…|積分光譜帶…
+Band integration|Интегрирование полос|Bandintegration|Intégration des bandes|帯域の積分|谱带积分|譜帶積分
+Band A|Полоса A|Band A|Bande A|帯域 A|A 带|A 帶
+Band B|Полоса B|Band B|Bande B|帯域 B|B 带|B 帶
+Compare to band B (A/B)|Сравнить с полосой B (A/B)|Mit Band B vergleichen (A/B)|Comparer avec la bande B (A/B)|帯域 B と比較（A/B）|与 B 带比较（A/B）|與 B 帶比較（A/B）
+Subtract a straight baseline between band edges|Вычесть линейный фон между границами полосы|Lineare Basislinie zwischen Bandrändern abziehen|Soustraire la ligne de base entre les bornes|帯域の両端を結ぶ直線ベースラインを差し引く|扣除连接谱带两端的直线基线|扣除連線譜帶兩端的直線基線
+From [nm]|От [нм]|Von [nm]|De [nm]|開始 [nm]|起始 [nm]|起始 [nm]
+To [nm]|До [нм]|Bis [nm]|À [nm]|終了 [nm]|结束 [nm]|結束 [nm]
+Use increasing limits and non-overlapping bands.|Задайте возрастающие границы и непересекающиеся полосы.|Verwenden Sie aufsteigende Grenzen und getrennte Bänder.|Utilisez des bornes croissantes et des bandes disjointes.|上下限を昇順に指定し、帯域が重ならないようにしてください。|请使用递增的边界，且谱带不得重叠。|請使用遞增的邊界，且譜帶不得重疊。
+A start [nm]|Начало A [нм]|A Beginn [nm]|Début A [nm]|A 開始 [nm]|A 起点 [nm]|A 起點 [nm]
+A end [nm]|Конец A [нм]|A Ende [nm]|Fin A [nm]|A 終了 [nm]|A 终点 [nm]|A 終點 [nm]
+Area A [intensity × nm]|Площадь A [интенсивность × нм]|Fläche A [Intensität × nm]|Aire A [intensité × nm]|A 面積 [強度 × nm]|A 面积 [强度 × nm]|A 面積 [強度 × nm]
+B start [nm]|Начало B [нм]|B Beginn [nm]|Début B [nm]|B 開始 [nm]|B 起点 [nm]|B 起點 [nm]
+B end [nm]|Конец B [нм]|B Ende [nm]|Fin B [nm]|B 終了 [nm]|B 终点 [nm]|B 終點 [nm]
+Area B [intensity × nm]|Площадь B [интенсивность × нм]|Fläche B [Intensität × nm]|Aire B [intensité × nm]|B 面積 [強度 × nm]|B 面积 [强度 × nm]|B 面積 [強度 × nm]
+A/B|A/B|A/B|A/B|A/B|A/B|A/B
+Baseline removed|Фон вычтен|Basislinie abgezogen|Fond soustrait|ベースライン差し引き|已扣除基线|已扣除基線
+Blank areas indicate incomplete data. A/B requires a positive area B. Baseline: 1 = subtracted, 0 = unchanged.|Пустая площадь означает неполные данные. Для A/B нужна положительная площадь B. Фон: 1 — вычтен, 0 — без изменений.|Leere Flächen bedeuten unvollständige Daten. A/B erfordert eine positive Fläche B. Basislinie: 1 = abgezogen, 0 = unverändert.|Une aire vide indique des données incomplètes. Le rapport A/B exige une aire B positive. Ligne de base : 1 = soustraite, 0 = inchangée.|面積の空欄はデータ不足を示します。A/B には正の B 面積が必要です。ベースライン：1 は差し引き、0 は変更なし。|面积为空表示数据不完整。A/B 要求 B 面积为正。基线：1 = 已扣除，0 = 未更改。|面積為空表示資料不完整。A/B 要求 B 面積為正。基線：1 = 已扣除，0 = 未更改。
+Export band measurements…|Экспорт измерений полос…|Bandmessungen exportieren…|Exporter les mesures de bandes…|帯域測定をエクスポート…|导出谱带测量…|匯出譜帶測量…

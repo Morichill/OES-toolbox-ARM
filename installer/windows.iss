@@ -34,6 +34,15 @@ Name: "chinesetraditional"; MessagesFile: "{#Languages}\ChineseTraditional.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
+[CustomMessages]
+english.ToolboxHelp=OES Toolbox Help
+russian.ToolboxHelp=Справка OES Toolbox
+german.ToolboxHelp=OES Toolbox Hilfe
+french.ToolboxHelp=Aide OES Toolbox
+japanese.ToolboxHelp=OES Toolbox ヘルプ
+chinesesimplified.ToolboxHelp=OES Toolbox 帮助
+chinesetraditional.ToolboxHelp=OES Toolbox 說明
+
 [Files]
 Source: "{#Payload}\runtime\*"; DestDir: "{app}\runtime"; Excludes: "\Lib\site-packages\Scripts\*,\Lib\site-packages\bin\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Payload}\OES-toolbox.py"; DestDir: "{app}"; Flags: ignoreversion
@@ -42,6 +51,7 @@ Source: "..\icon.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{userprograms}\OES Toolbox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\OES-toolbox.py"""; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"
+Name: "{userprograms}\{cm:ToolboxHelp}"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\OES-toolbox.py"" --show-help"; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"
 Name: "{userdesktop}\OES Toolbox"; Filename: "{app}\runtime\pythonw.exe"; Parameters: """{app}\OES-toolbox.py"""; WorkingDir: "{app}"; IconFilename: "{app}\icon.ico"; Tasks: desktopicon
 
 [Run]

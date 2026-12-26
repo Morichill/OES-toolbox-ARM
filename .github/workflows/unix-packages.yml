@@ -6,10 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       apple_silicon_runner:
-        description: Runner image for the Apple Silicon build
+        description: Build Apple Silicon on Intel or request a native GUI smoke test
         type: choice
-        default: macos-26
+        default: cross
         options:
+          - cross
           - macos-26
           - xcode-27
 
@@ -22,18 +23,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
+          - runner: macos-26-intel
             name: macOS-ARM64
+            mac_arch: arm64
           - runner: macos-26-intel
             name: macOS-x64
           - runner: ubuntu-24.04
             name: Linux-x64
           - runner: ubuntu-24.04-arm
             name: Linux-ARM64
-    runs-on: ${{ matrix.runner == 'macos-26' && inputs.apple_silicon_runner || matrix.runner }}
+    runs-on: ${{ matrix.mac_arch == 'arm64' && inputs.apple_silicon_runner != 'cross' && inputs.apple_silicon_runner || matrix.runner }}
     timeout-minutes: 30
     env:
       QT_QPA_PLATFORM: offscreen
+      MAC_ARCH: ${{ matrix.mac_arch }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,7 +55,11 @@ jobs:
           uv venv --managed-python --seed --python 3.13.12 env
           env/bin/python -m pip install . pytest hypothesis
           env/bin/python -m pytest -q
-          env/bin/python scripts/build-unix-package.py
+          if [[ -n "$MAC_ARCH" ]]; then
+            env/bin/python scripts/build-unix-package.py --mac-arch "$MAC_ARCH"
+          else
+            env/bin/python scripts/build-unix-package.py
+          fi
       - name: Verify installed Debian package
         if: runner.os == 'Linux'
         run: |
