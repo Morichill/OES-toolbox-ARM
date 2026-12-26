@@ -109,6 +109,8 @@ jobs:
           name: OES-toolbox-macOS-ARM64
           path: disk-image
       - name: Install and launch the release DMG on Apple Silicon
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
@@ -123,7 +125,7 @@ jobs:
           codesign --verify --deep --strict "$installed"
           runtime="$installed/Contents/Resources/runtime/bin/python3"
           "$runtime" -I -c 'import platform; assert platform.machine() == "arm64"; print(platform.platform())'
-          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64
+          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64 "$VERSION"
           QT_QPA_PLATFORM=cocoa "$installed/Contents/MacOS/oes-toolbox" --show-help > "$log" 2>&1 &
           app_pid=$!
           sleep 12

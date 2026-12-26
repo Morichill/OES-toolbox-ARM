@@ -2,6 +2,7 @@
 
 import sysconfig
 import sys
+from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,6 +27,8 @@ def main():
 
     expected_platform = sys.argv[1]
     assert sysconfig.get_platform().endswith(expected_platform)
+    if len(sys.argv) > 2:
+        assert version("OES-toolbox") == sys.argv[2]
     assert HAS_PYARROW == (expected_platform != "win-arm64")
     assert erfa.anp(0.5) == 0.5
     assert callable(Nist.query)

@@ -1,6 +1,8 @@
 param(
     [ValidateSet('ARM64', 'x64')]
-    [string] $Architecture = 'ARM64'
+    [string] $Architecture = 'ARM64',
+    [ValidatePattern('^\d+\.\d+\.\d+$')]
+    [string] $AppVersion = '1.2.0'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -25,14 +27,14 @@ try {
     $shell = New-Object -ComObject WScript.Shell
     $link = $shell.CreateShortcut((Resolve-Path -LiteralPath $shortcut).Path)
     $helpLink = $shell.CreateShortcut((Resolve-Path -LiteralPath $helpShortcut).Path)
-    if ($registeredApp.DisplayName -notlike 'OES Toolbox*' -or
+    if ($registeredApp.DisplayName -notlike 'OES Toolbox*' -or $registeredApp.DisplayVersion -ne $AppVersion -or
         $link.TargetPath -ne (Join-Path $app 'runtime/pythonw.exe') -or
         $link.Arguments -ne ('"' + (Join-Path $app 'OES-toolbox.py') + '"') -or
         $helpLink.TargetPath -ne $link.TargetPath -or $helpLink.Arguments -ne ($link.Arguments + ' --show-help')) {
         throw 'Installation did not register the application and its Start menu shortcut.'
     }
 
-    & (Join-Path $app 'runtime/python.exe') (Join-Path $repo 'tests/smoke_desktop.py') $platform
+    & (Join-Path $app 'runtime/python.exe') (Join-Path $repo 'tests/smoke_desktop.py') $platform $AppVersion
 } finally {
     $uninstaller = Get-ChildItem -LiteralPath $app -Filter 'unins*.exe' | Select-Object -First 1
     $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList $options -PassThru -Wait -WindowStyle Hidden

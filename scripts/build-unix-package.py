@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import os
 import plistlib
 import platform
 import shutil
@@ -21,7 +22,7 @@ MAC_ARM_PYTHON = "cpython-3.13.12+20260303-aarch64-apple-darwin-install_only.tar
 MAC_ARM_PYTHON_SHA256 = "267592285674e21982d84f2cd0b56e13e63ce60c3e85ffb0d67a842edaf5b5e9"
 
 
-def prepare_runtime(destination):
+def prepare_runtime(destination, version):
     runtime = destination / "runtime"
     shutil.copytree(sys.base_prefix, runtime, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     interpreter = runtime / "bin/python3"
@@ -29,10 +30,10 @@ def prepare_runtime(destination):
     subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:", "--no-binary=sif-parser",
                     "--target", packages, REPO], check=True)
     shutil.copyfile(REPO / "LICENSE", destination / "LICENSE")
-    subprocess.run([interpreter, "-I", REPO / "tests/smoke_desktop.py", platform.machine()], check=True)
+    subprocess.run([interpreter, "-I", REPO / "tests/smoke_desktop.py", platform.machine(), version], check=True)
 
 
-def prepare_macos_arm_runtime(destination):
+def prepare_macos_arm_runtime(destination, version):
     """Assemble an ARM64 app on an Intel Mac using ARM64 runtime and wheels."""
     with tempfile.TemporaryDirectory(prefix="oes-arm64-runtime-") as temp:
         scratch = Path(temp)
@@ -66,6 +67,8 @@ def prepare_macos_arm_runtime(destination):
     help_files = {file.stem for file in (packages / "OES_toolbox/help").glob("*.md")}
     if help_files != {"en", "ru", "de", "fr", "ja", "zh_CN", "zh_TW"}:
         raise RuntimeError("The Apple Silicon runtime is missing bundled help translations")
+    if not (packages / f"oes_toolbox-{version}.dist-info/METADATA").is_file():
+        raise RuntimeError(f"The Apple Silicon runtime does not include OES Toolbox {version}")
 
 
 def create_launcher(path, runtime_dir):
@@ -100,9 +103,9 @@ def make_dmg(stage, version, arch):
             "NSHighResolutionCapable": True, "CFBundleLocalizations": ["en", "ru", "de", "fr", "ja", "zh-Hans", "zh-Hant"],
         }, handle)
     if arch == platform.machine():
-        prepare_runtime(resources)
+        prepare_runtime(resources, version)
     else:
-        prepare_macos_arm_runtime(resources)
+        prepare_macos_arm_runtime(resources, version)
     app = contents.parent
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", app], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
@@ -117,7 +120,7 @@ def make_deb(stage, version):
     arch = {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()]
     app = stage / INSTALL_DIR.relative_to("/")
     app.mkdir(parents=True)
-    prepare_runtime(app)
+    prepare_runtime(app, version)
     create_launcher(stage / "usr/bin/oes-toolbox", INSTALL_DIR / "runtime")
     applications = stage / "usr/share/applications"
     applications.mkdir(parents=True)
@@ -172,6 +175,7 @@ def main():
             (args.mac_arch == machine or (machine == "x86_64" and args.mac_arch == "arm64"))):
         parser.error("An ARM64 Mac package can be built on Intel Mac; other cross builds are unsupported.")
     DIST.mkdir(exist_ok=True)
+    os.environ["SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OES_TOOLBOX"] = args.version
     with tempfile.TemporaryDirectory(prefix="oes-toolbox-") as stage:
         root = Path(stage)
         root.chmod(0o755)

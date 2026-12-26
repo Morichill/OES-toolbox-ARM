@@ -15,6 +15,10 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $work = New-Item -ItemType Directory -Path (Join-Path $repo "build/installer-$([guid]::NewGuid().ToString('N'))")
 [IO.Compression.ZipFile]::ExtractToDirectory($portablePath, $work.FullName)
 $payload = Join-Path $work.FullName "OES-toolbox-Windows-$Architecture"
+$metadata = Join-Path $payload "runtime/Lib/site-packages/oes_toolbox-$AppVersion.dist-info/METADATA"
+if (!(Test-Path -LiteralPath $metadata -PathType Leaf)) {
+    throw "The portable ZIP must contain OES Toolbox $AppVersion. Rebuild it with the matching -AppVersion."
+}
 $machine = if ($Architecture -eq 'ARM64') { 0xaa64 } else { 0x8664 }
 $innoArch = if ($Architecture -eq 'ARM64') { 'arm64' } else { 'x64os' }
 
