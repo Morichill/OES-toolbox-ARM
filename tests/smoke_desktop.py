@@ -58,6 +58,9 @@ def main():
         localized.close()
     install_language(app, "en")
     assert integrate_band([500, 501, 503], [0, 4, 0], 500, 503) == 6
+    axis = np.arange(500, 509)
+    intensity = axis - 500 + np.where((503 <= axis) & (axis <= 505), 4, 0)
+    assert integrate_band(axis, intensity, 503, 505, continuum_width=2, continuum_gap=1) == 8
 
     fixtures = Path(__file__).with_name("test_files")
     for name in ("Andor_kinetic.sif", "Horiba.txt", "avasoft8_demo.RAW8"):

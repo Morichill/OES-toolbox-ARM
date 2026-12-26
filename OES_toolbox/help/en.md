@@ -31,7 +31,9 @@ In **Identification**, enter species such as `H I, Ar I-III` and select **Displa
 
 **Tools → Find spectral peaks…** reports local maxima from the displayed measurements. Prominence is measured above the local surroundings, and the threshold is a percentage of the total intensity range of each spectrum. The reported width is measured at half prominence and includes instrumental broadening.
 
-**Tools → Integrate spectral bands…** integrates the intensity over band A in nm. Enable band B to calculate A/B on the same spectrum. Use non-overlapping windows and allow space on both sides of each feature. If enabled, a line between the two edge intensities is subtracted before integration. Areas are signed, in intensity units × nm. A blank indicates incomplete data, or for A/B, a missing or non-positive area B. Save the table as CSV.
+**Tools → Integrate spectral bands…** integrates the intensity over band A in nm. Enable band B to calculate A/B on the same spectrum. Use non-overlapping windows and allow space on both sides of each feature. By default, a line between the two edge intensities is subtracted before integration. Areas are signed, in intensity units × nm. A blank indicates incomplete data, or for A/B, a missing or non-positive area B. Save the table as CSV.
+
+If band edges still contain emission, select **Straight line from continuum windows**. Set the width of each window and the gap from the nearest band edge in nm. The software averages the intensity over each window and connects those averages at the window midpoints. Choose line-free windows on both sides. The settings apply separately around A and B and are included in the CSV. A missing or incomplete window leaves the corresponding area blank.
 
 Example: plot an argon spectrum, bracket two isolated lines in A and B, and repeat the same windows and baseline settings for each acquisition. Compare ratios only when the response correction and acquisition conditions are comparable. A ratio alone does not determine temperature or density without a validated model.
 

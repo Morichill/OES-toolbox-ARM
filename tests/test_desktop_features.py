@@ -72,3 +72,25 @@ def test_band_integration_does_not_extrapolate_or_interpolate_across_missing_val
     assert integrate_band([0, 1, 1, 3, 4], y, 1, 3) is None
     with pytest.raises(ValueError):
         integrate_band(x, y, 3, 1)
+
+
+def test_continuum_windows_recover_signal_on_uneven_grids_with_elevated_band_edges():
+    x = np.array([-5, -4, -2.5, -1, -0.5, 0, 1.3, 3, 4, 4.5, 5, 6, 8])
+    y = 10 + 3 * x
+    y[5:9] += [2, 4, 2, 2]
+    y[[4, 9]] = np.nan  # Outside the band and continuum windows.
+    options = dict(continuum_width=2, continuum_gap=1)
+    assert integrate_band(x, y, 0, 4) == pytest.approx(3)
+    assert integrate_band(x, y, 0, 4, **options) == pytest.approx(11)
+    assert integrate_band(x[::-1], y[::-1], 0, 4, **options) == pytest.approx(11)
+
+
+def test_continuum_windows_require_finite_coverage_on_both_sides():
+    x = np.arange(10)
+    y = x.astype(float)
+    assert integrate_band(x, y, 2, 7, continuum_width=3) is None
+    y[8] = np.nan
+    assert integrate_band(x, y, 2, 7, continuum_width=2) is None
+    assert integrate_band(x, y, 2, 7) == pytest.approx(0)
+    with pytest.raises(ValueError):
+        integrate_band(x, y, 2, 7, continuum_width=0)

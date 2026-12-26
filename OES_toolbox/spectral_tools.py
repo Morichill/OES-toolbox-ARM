@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import (QCheckBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
+from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
                              QGroupBox, QHeaderView, QInputDialog, QLabel, QMessageBox, QTableWidget,
                              QTableWidgetItem, QVBoxLayout)
 
@@ -107,9 +107,27 @@ class BandDialog(QDialog):
         self.band_b = self.add_band(layout, tr("Band B"), lower + 0.7 * span, lower + 0.8 * span)
         self.band_b[0].parentWidget().setEnabled(False)
         self.ratio.toggled.connect(self.band_b[0].parentWidget().setEnabled)
-        self.baseline = QCheckBox(tr("Subtract a straight baseline between band edges"), self)
-        self.baseline.setChecked(True)
-        layout.addWidget(self.baseline)
+        baseline_form = QFormLayout()
+        self.baseline = QComboBox(self)
+        self.baseline.addItem(tr("Straight line between band edges"), "edges")
+        self.baseline.addItem(tr("Straight line from continuum windows"), "continuum")
+        self.baseline.addItem(tr("No baseline subtraction"), "none")
+        baseline_form.addRow(tr("Baseline correction"), self.baseline)
+        self.continuum_width = QDoubleSpinBox(self)
+        self.continuum_gap = QDoubleSpinBox(self)
+        for field, caption, minimum, initial in (
+            (self.continuum_width, "Continuum window width [nm]", 1e-6, 0.02 * span),
+            (self.continuum_gap, "Gap to continuum window [nm]", 0, 0),
+        ):
+            field.setDecimals(6)
+            field.setRange(minimum, 1e9)
+            field.setValue(max(minimum, initial))
+            line = baseline_form.rowCount()
+            baseline_form.addRow(tr(caption), field)
+            baseline_form.setRowVisible(line, False)
+            self.baseline.currentIndexChanged.connect(
+                lambda _, row=line: baseline_form.setRowVisible(row, self.baseline.currentData() == "continuum"))
+        layout.addLayout(baseline_form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -151,19 +169,30 @@ def show_band_integration(window):
         return
 
     a, b = dialog.bands
-    subtract = dialog.baseline.isChecked()
+    mode = dialog.baseline.currentData()
+    subtract = mode != "none"
+    width = dialog.continuum_width.value() if mode == "continuum" else None
+    gap = dialog.continuum_gap.value() if width is not None else 0
+    options = dict(subtract_baseline=subtract, continuum_width=width, continuum_gap=gap)
     headers = ("Spectrum", "A start [nm]", "A end [nm]", "Area A [intensity × nm]")
     if b is not None:
         headers += ("B start [nm]", "B end [nm]", "Area B [intensity × nm]", "A/B")
+    headers += ("Baseline removed",)
+    continuum_settings = ()
+    if width is not None:
+        headers += ("Continuum window width [nm]", "Gap to continuum window [nm]")
+        continuum_settings = (width, gap)
     rows = []
     for name, x, y in spectra:
-        area_a = integrate_band(x, y, *a, subtract_baseline=subtract)
+        area_a = integrate_band(x, y, *a, **options)
         row = (name, *a, area_a)
         if b is not None:
-            area_b = integrate_band(x, y, *b, subtract_baseline=subtract)
+            area_b = integrate_band(x, y, *b, **options)
             ratio = area_a / area_b if area_a is not None and area_b is not None and area_b > 0 else None
             row += (*b, area_b, ratio)
-        rows.append((*row, int(subtract)))
+        rows.append((*row, int(subtract), *continuum_settings))
     note = tr("Blank areas indicate incomplete data. A/B requires a positive area B. Baseline: 1 = subtracted, 0 = unchanged.")
-    show_results(window, title, (*headers, "Baseline removed"), rows, tr("Export band measurements…"),
+    if width is not None:
+        note += " " + tr("Both continuum windows must be covered by measured data.")
+    show_results(window, title, headers, rows, tr("Export band measurements…"),
                  "bands.csv", note=note)

@@ -2,7 +2,7 @@ param(
     [ValidateSet('ARM64', 'x64')]
     [string] $Architecture = 'ARM64',
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string] $AppVersion = '1.2.0'
+    [string] $AppVersion = '1.3.0'
 )
 
 $ErrorActionPreference = 'Stop'

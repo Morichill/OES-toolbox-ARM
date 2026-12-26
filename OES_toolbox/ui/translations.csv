@@ -254,7 +254,13 @@ Band integration|Интегрирование полос|Bandintegration|Intégr
 Band A|Полоса A|Band A|Bande A|帯域 A|A 带|A 帶
 Band B|Полоса B|Band B|Bande B|帯域 B|B 带|B 帶
 Compare to band B (A/B)|Сравнить с полосой B (A/B)|Mit Band B vergleichen (A/B)|Comparer avec la bande B (A/B)|帯域 B と比較（A/B）|与 B 带比较（A/B）|與 B 帶比較（A/B）
-Subtract a straight baseline between band edges|Вычесть линейный фон между границами полосы|Lineare Basislinie zwischen Bandrändern abziehen|Soustraire la ligne de base entre les bornes|帯域の両端を結ぶ直線ベースラインを差し引く|扣除连接谱带两端的直线基线|扣除連線譜帶兩端的直線基線
+Baseline correction|Коррекция базовой линии|Basislinienkorrektur|Correction de la ligne de base|ベースライン補正|基线校正|基線校正
+Straight line between band edges|Прямая через границы полосы|Gerade zwischen den Bandgrenzen|Droite entre les bornes de la bande|帯域の両端を結ぶ直線|连接谱带两端的直线|連接譜帶兩端的直線
+Straight line from continuum windows|Прямая по боковым окнам континуума|Gerade aus seitlichen Kontinuumsfenstern|Droite issue des fenêtres latérales du continuum|両側の連続スペクトル窓から求めた直線|根据两侧连续谱窗口确定的直线|根據兩側連續譜視窗確定的直線
+No baseline subtraction|Без вычитания базовой линии|Keine Basislinie abziehen|Sans soustraction de la ligne de base|ベースラインを差し引かない|不扣除基线|不扣除基線
+Continuum window width [nm]|Ширина окна континуума [нм]|Breite des Kontinuumsfensters [nm]|Largeur de la fenêtre du continuum [nm]|連続スペクトル窓の幅 [nm]|连续谱窗口宽度 [nm]|連續譜視窗寬度 [nm]
+Gap to continuum window [nm]|Отступ до окна континуума [нм]|Abstand zum Kontinuumsfenster [nm]|Écart à la fenêtre du continuum [nm]|連続スペクトル窓までの間隔 [nm]|到连续谱窗口的间隔 [nm]|到連續譜視窗的間隔 [nm]
+Both continuum windows must be covered by measured data.|Оба окна континуума должны быть покрыты измерениями.|Beide Kontinuumsfenster müssen vollständig durch Messdaten abgedeckt sein.|Les données mesurées doivent couvrir les deux fenêtres du continuum.|測定データが両方の連続スペクトル窓を覆っている必要があります。|测量数据必须覆盖两个连续谱窗口。|量測資料必須涵蓋兩個連續譜視窗。
 From [nm]|От [нм]|Von [nm]|De [nm]|開始 [nm]|起始 [nm]|起始 [nm]
 To [nm]|До [нм]|Bis [nm]|À [nm]|終了 [nm]|结束 [nm]|結束 [nm]
 Use increasing limits and non-overlapping bands.|Задайте возрастающие границы и непересекающиеся полосы.|Verwenden Sie aufsteigende Grenzen und getrennte Bänder.|Utilisez des bornes croissantes et des bandes disjointes.|上下限を昇順に指定し、帯域が重ならないようにしてください。|请使用递增的边界，且谱带不得重叠。|請使用遞增的邊界，且譜帶不得重疊。

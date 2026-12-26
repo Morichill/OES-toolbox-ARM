@@ -64,7 +64,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y ./dist/*.deb
-          if ! QT_QPA_PLATFORM=xcb xvfb-run -a /opt/oes-toolbox/runtime/bin/python3 -I tests/smoke_desktop.py "$(uname -m)"; then
+          version=$(dpkg-query -W -f='${Version}' oes-toolbox)
+          if ! QT_QPA_PLATFORM=xcb xvfb-run -a /opt/oes-toolbox/runtime/bin/python3 -I tests/smoke_desktop.py "$(uname -m)" "$version"; then
             find /opt/oes-toolbox/runtime -name libqxcb.so -exec ldd {} \;
             exit 1
           fi

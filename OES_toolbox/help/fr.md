@@ -31,7 +31,9 @@ Dans **Identification**, entrez par exemple `H I, Ar I-III` et cliquez sur **Aff
 
 **Outils → Détecter les pics spectraux…** recherche les maxima locaux dans les mesures affichées. La proéminence est la hauteur relative au voisinage du pic. Le seuil correspond à un pourcentage de la plage d’intensité du spectre. La largeur à mi-proéminence inclut l’élargissement instrumental.
 
-**Outils → Intégrer les bandes spectrales…** intègre la bande A sur l’axe des longueurs d’onde en nm. Activez B pour obtenir A/B dans le même spectre. Définissez des fenêtres disjointes qui englobent les raies. Lorsque l’option est active, la droite joignant les intensités aux bornes est soustraite. L’aire est signée et exprimée en intensité × nm. Une cellule vide indique des données incomplètes ou, pour A/B, une aire B manquante ou non positive. Exportez le tableau en CSV.
+**Outils → Intégrer les bandes spectrales…** intègre la bande A sur l’axe des longueurs d’onde en nm. Activez B pour obtenir A/B dans le même spectre. Définissez des fenêtres disjointes qui englobent les raies. Par défaut, la droite joignant les intensités aux bornes est soustraite. L’aire est signée et exprimée en intensité × nm. Une cellule vide indique des données incomplètes ou, pour A/B, une aire B manquante ou non positive. Exportez le tableau en CSV.
+
+Si les bords de la bande contiennent encore de l’émission, choisissez **Droite issue des fenêtres latérales du continuum**. Réglez la largeur de chaque fenêtre et son écart à la borne la plus proche, en nm. Le logiciel moyenne l’intensité sur chaque fenêtre et relie ces moyennes aux centres des fenêtres. Choisissez des zones sans raies des deux côtés. Les réglages s’appliquent séparément autour de A et de B et figurent dans le CSV. Si une fenêtre est incomplète, l’aire correspondante reste vide.
 
 Exemple : encadrez deux raies isolées d’un spectre d’argon avec A et B et conservez les mêmes fenêtres et réglages pour toutes les acquisitions. Comparez les rapports à réponse et acquisition comparables. L’estimation d’une température ou d’une densité nécessite un modèle validé.
 
