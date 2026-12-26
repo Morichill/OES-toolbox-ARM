@@ -37,6 +37,8 @@ If band edges still contain emission, select **Straight line from continuum wind
 
 Example: plot an argon spectrum, bracket two isolated lines in A and B, and repeat the same windows and baseline settings for each acquisition. Compare ratios only when the response correction and acquisition conditions are comparable. A ratio alone does not determine temperature or density without a validated model.
 
+**Tools → Batch integrate spectral bands…** applies the same band and baseline settings to the files directly in a selected folder. It analyzes the data as loaded from each file, without the main graph’s corrections. Export one CSV with a row for each scan and its file and dataset identifiers. `incomplete` means an area could not be calculated, and `unreadable` marks a file with no readable spectra. If area B is zero or negative, A/B is empty.
+
 ## Molecular bands and continuum
 
 Use **Molecules** to overlay candidate bands or fit compatible models. Restrict the wavelength range, set an instrument profile, and choose rotational and vibrational temperature starting values. Inspect peak positions, envelopes, and residual differences before interpreting fitted temperatures. Blends and an incorrect instrument profile can bias the fit.

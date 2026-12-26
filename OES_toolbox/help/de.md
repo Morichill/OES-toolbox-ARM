@@ -37,6 +37,8 @@ Wenn an den Bandgrenzen noch Linienemission sichtbar ist, wählen Sie **Gerade a
 
 Beispiel: Wählen Sie in einem Argonspektrum zwei isolierte Linien für A und B und verwenden Sie identische Fenster und Basislinienoptionen für alle Aufnahmen. Vergleichen Sie Verhältnisse bei vergleichbarer Antwortkorrektur und Messung. Temperatur und Dichte erfordern zusätzlich ein geprüftes Plasmamodell.
 
+**Werkzeuge → Spektralbänder im Stapel integrieren…** verwendet dieselben Bandgrenzen und Basislinienoptionen für die Dateien direkt im gewählten Ordner. Die Korrekturen des Hauptdiagramms werden dabei nicht angewendet. Die CSV enthält eine Zeile pro Scan mit Datei und Datensatz. `incomplete` kennzeichnet eine nicht berechenbare Fläche, `unreadable` eine Datei ohne lesbare Spektren. Bei einer Fläche B von null oder darunter bleibt A/B leer.
+
 ## Molekülbänder und Kontinuum
 
 Unter **Moleküle** können Sie Bänder überlagern und verfügbare Modelle anpassen. Begrenzen Sie den Wellenlängenbereich, setzen Sie das Instrumentenprofil und wählen Sie Startwerte für Rotations- und Schwingungstemperatur. Prüfen Sie Peakpositionen, Hüllkurve und Abweichungen zur Messung. Überlagerungen und ein falsches Instrumentenprofil verzerren die Anpassung.

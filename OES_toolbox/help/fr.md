@@ -37,6 +37,8 @@ Si les bords de la bande contiennent encore de l’émission, choisissez **Droit
 
 Exemple : encadrez deux raies isolées d’un spectre d’argon avec A et B et conservez les mêmes fenêtres et réglages pour toutes les acquisitions. Comparez les rapports à réponse et acquisition comparables. L’estimation d’une température ou d’une densité nécessite un modèle validé.
 
+**Outils → Intégrer les bandes spectrales par lot…** applique les mêmes bornes et réglages de ligne de base aux fichiers situés directement dans le dossier choisi. L’analyse utilise les données des fichiers sans les corrections du graphique principal. Le CSV contient une ligne par acquisition avec le fichier et le jeu de données. Le statut `incomplete` indique une aire impossible à calculer et `unreadable` un fichier sans spectres lisibles. Si l’aire B est nulle ou négative, A/B reste vide.
+
 ## Bandes moléculaires et continuum
 
 Dans **Molécules**, superposez des bandes candidates ou ajustez un modèle disponible. Limitez la plage spectrale, renseignez le profil instrumental et les valeurs initiales de température rotationnelle et vibrationnelle. Comparez les positions des pics, les enveloppes et les écarts du modèle. La superposition de bandes et un profil instrumental incorrect biaisent l’ajustement.

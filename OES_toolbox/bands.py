@@ -1,7 +1,50 @@
 """Integrate measured spectral bands on their original wavelength grid."""
 
+from dataclasses import dataclass
+
 import numpy as np
 from scipy.integrate import trapezoid
+
+
+@dataclass(frozen=True)
+class BandMeasurement:
+    band_a: tuple[float, float]
+    band_b: tuple[float, float] | None = None
+    subtract_baseline: bool = True
+    continuum_width: float | None = None
+    continuum_gap: float = 0.0
+
+    @property
+    def columns(self):
+        columns = ("A start [nm]", "A end [nm]", "Area A [intensity × nm]")
+        if self.band_b is not None:
+            columns += ("B start [nm]", "B end [nm]", "Area B [intensity × nm]", "A/B")
+        columns += ("Baseline removed",)
+        if self.continuum_width is not None:
+            columns += ("Continuum window width [nm]", "Gap to continuum window [nm]")
+        return columns
+
+    def measure(self, wavelength, intensity):
+        options = dict(subtract_baseline=self.subtract_baseline, continuum_width=self.continuum_width,
+                       continuum_gap=self.continuum_gap)
+        area_a = integrate_band(wavelength, intensity, *self.band_a, **options)
+        area_b = None if self.band_b is None else integrate_band(wavelength, intensity, *self.band_b, **options)
+        complete = area_a is not None and (self.band_b is None or area_b is not None)
+        return self.result_row(area_a, area_b), complete
+
+    def result_row(self, area_a, area_b):
+        row = (*self.band_a, area_a)
+        if self.band_b is not None:
+            ratio = None
+            if area_a is not None and area_b is not None and area_b > 0:
+                ratio = area_a / area_b
+                if not np.isfinite(ratio):
+                    ratio = None
+            row += (*self.band_b, area_b, ratio)
+        row += (int(self.subtract_baseline),)
+        if self.continuum_width is not None:
+            row += (self.continuum_width, self.continuum_gap)
+        return row
 
 
 def integrate_band(wavelength, intensity, lower, upper, *, subtract_baseline=True,

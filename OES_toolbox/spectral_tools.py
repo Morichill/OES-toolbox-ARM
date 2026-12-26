@@ -4,12 +4,13 @@ import csv
 from pathlib import Path
 
 import numpy as np
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
-                             QGroupBox, QHeaderView, QInputDialog, QLabel, QMessageBox, QTableWidget,
+                             QGroupBox, QHeaderView, QInputDialog, QLabel, QMessageBox, QProgressBar, QTableWidget,
                              QTableWidgetItem, QVBoxLayout)
 
-from OES_toolbox.bands import integrate_band
+from OES_toolbox.bands import BandMeasurement
+from OES_toolbox.batch_bands import BatchOutputIsSource, export_folder_bands
 from OES_toolbox.i18n import tr
 from OES_toolbox.peaks import measure_peaks
 
@@ -95,18 +96,23 @@ def show_results(window, title, headers, rows, export_title, filename, *, sort_c
 
 
 class BandDialog(QDialog):
-    def __init__(self, window, limits):
+    def __init__(self, window, limits, *, batch=False):
         super().__init__(window)
-        self.setWindowTitle(tr("Band integration"))
+        self.setWindowTitle(tr("Batch band integration") if batch else tr("Band integration"))
         lower, upper = limits
         span = upper - lower
         layout = QVBoxLayout(self)
+        if batch:
+            explanation = QLabel(tr("Uses spectra from the selected folder without the current plot corrections."), self)
+            explanation.setWordWrap(True)
+            layout.addWidget(explanation)
         self.band_a = self.add_band(layout, tr("Band A"), lower + 0.2 * span, lower + 0.3 * span)
         self.ratio = QCheckBox(tr("Compare to band B (A/B)"), self)
         layout.addWidget(self.ratio)
         self.band_b = self.add_band(layout, tr("Band B"), lower + 0.7 * span, lower + 0.8 * span)
         self.band_b[0].parentWidget().setEnabled(False)
         self.ratio.toggled.connect(self.band_b[0].parentWidget().setEnabled)
+        self.ratio.setChecked(batch)
         baseline_form = QFormLayout()
         self.baseline = QComboBox(self)
         self.baseline.addItem(tr("Straight line between band edges"), "edges")
@@ -153,7 +159,10 @@ class BandDialog(QDialog):
         if a[0] >= a[1] or (b is not None and (b[0] >= b[1] or (a[0] < b[1] and b[0] < a[1]))):
             QMessageBox.warning(self, self.windowTitle(), tr("Use increasing limits and non-overlapping bands."))
             return
-        self.bands = a, b
+        mode = self.baseline.currentData()
+        width = self.continuum_width.value() if mode == "continuum" else None
+        gap = self.continuum_gap.value() if width is not None else 0
+        self.settings = BandMeasurement(a, b, mode != "none", width, gap)
         super().accept()
 
 
@@ -168,31 +177,96 @@ def show_band_integration(window):
     if dialog.exec() != QDialog.DialogCode.Accepted:
         return
 
-    a, b = dialog.bands
-    mode = dialog.baseline.currentData()
-    subtract = mode != "none"
-    width = dialog.continuum_width.value() if mode == "continuum" else None
-    gap = dialog.continuum_gap.value() if width is not None else 0
-    options = dict(subtract_baseline=subtract, continuum_width=width, continuum_gap=gap)
-    headers = ("Spectrum", "A start [nm]", "A end [nm]", "Area A [intensity × nm]")
-    if b is not None:
-        headers += ("B start [nm]", "B end [nm]", "Area B [intensity × nm]", "A/B")
-    headers += ("Baseline removed",)
-    continuum_settings = ()
-    if width is not None:
-        headers += ("Continuum window width [nm]", "Gap to continuum window [nm]")
-        continuum_settings = (width, gap)
-    rows = []
-    for name, x, y in spectra:
-        area_a = integrate_band(x, y, *a, **options)
-        row = (name, *a, area_a)
-        if b is not None:
-            area_b = integrate_band(x, y, *b, **options)
-            ratio = area_a / area_b if area_a is not None and area_b is not None and area_b > 0 else None
-            row += (*b, area_b, ratio)
-        rows.append((*row, int(subtract), *continuum_settings))
+    settings = dialog.settings
+    rows = [(name, *settings.measure(x, y)[0]) for name, x, y in spectra]
     note = tr("Blank areas indicate incomplete data. A/B requires a positive area B. Baseline: 1 = subtracted, 0 = unchanged.")
-    if width is not None:
+    if settings.continuum_width is not None:
         note += " " + tr("Both continuum windows must be covered by measured data.")
-    show_results(window, title, headers, rows, tr("Export band measurements…"),
+    show_results(window, title, ("Spectrum", *settings.columns), rows, tr("Export band measurements…"),
                  "bands.csv", note=note)
+
+
+class BatchBandWorker(QThread):
+    progress = pyqtSignal(int, int, str)
+
+    def __init__(self, folder, target, settings, parent):
+        super().__init__(parent)
+        self.folder = folder
+        self.target = target
+        self.settings = settings
+        self.result = None
+        self.error = None
+
+    def run(self):
+        try:
+            self.result = export_folder_bands(self.folder, self.target, self.settings,
+                                              progress=self.progress.emit, cancelled=self.isInterruptionRequested)
+        except Exception as error:
+            self.error = error
+
+
+class BatchBandProgress(QDialog):
+    def __init__(self, window, folder, target, settings):
+        super().__init__(window)
+        self.setWindowTitle(tr("Batch band integration"))
+        self.label = QLabel(tr("Reading folder…"), self)
+        self.label.setTextFormat(Qt.TextFormat.PlainText)
+        self.bar = QProgressBar(self)
+        self.bar.setRange(0, 0)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel, parent=self)
+        self.buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.label)
+        layout.addWidget(self.bar)
+        layout.addWidget(self.buttons)
+        self.worker = BatchBandWorker(folder, target, settings, self)
+        self.worker.progress.connect(self.show_progress)
+        self.worker.finished.connect(self.accept)
+
+    def show_progress(self, index, total, name):
+        if not self.worker.isInterruptionRequested():
+            self.label.setText(tr("File {number} of {total}: {name}").format(number=index + 1, total=total, name=name))
+            self.bar.setRange(0, total)
+            self.bar.setValue(index)
+
+    def reject(self):
+        self.worker.requestInterruption()
+        self.buttons.setEnabled(False)
+        self.label.setText(tr("Cancelling batch analysis…"))
+
+
+def show_batch_band_integration(window):
+    title = tr("Batch band integration")
+    folder = QFileDialog.getExistingDirectory(window, tr("Select a folder of spectra"))
+    if not folder:
+        return
+    dialog = BandDialog(window, (200, 1000), batch=True)
+    if dialog.exec() != QDialog.DialogCode.Accepted:
+        return
+    filename, _ = QFileDialog.getSaveFileName(window, tr("Export batch band measurements…"),
+                                             str(Path(folder) / "batch-bands.csv"), "CSV (*.csv)")
+    if not filename:
+        return
+    target = Path(filename)
+    if not target.suffix:
+        target = target.with_suffix(".csv")
+    progress = BatchBandProgress(window, folder, target, dialog.settings)
+    progress.worker.start()
+    progress.exec()
+    progress.worker.wait()
+    error, result = progress.worker.error, progress.worker.result
+    progress.deleteLater()
+
+    if isinstance(error, BatchOutputIsSource):
+        QMessageBox.warning(window, title, tr("Choose a CSV path that does not overwrite an input file."))
+    elif error is not None:
+        QMessageBox.warning(window, title, tr("Could not complete the batch: {error}").format(error=str(error)))
+    elif result is not None:
+        files, scans, unreadable = result
+        if files == 0:
+            QMessageBox.information(window, title, tr("The selected folder contains no input files."))
+        else:
+            summary = tr("Files: {files}. Spectra: {scans}. Unreadable files: {unreadable}.").format(
+                files=files, scans=scans, unreadable=unreadable)
+            saved = tr("CSV saved to {path}").format(path=target)
+            QMessageBox.information(window, title, f"{summary}\n{saved}")

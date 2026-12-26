@@ -174,7 +174,7 @@ Description: Optical emission spectroscopy of low-temperature plasmas
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", default="1.3.0")
+    parser.add_argument("--version", default="1.4.0")
     parser.add_argument("--mac-arch", choices=("arm64", "x86_64"))
     args = parser.parse_args()
     if sys.prefix == sys.base_prefix:

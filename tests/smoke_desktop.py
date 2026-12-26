@@ -1,7 +1,8 @@
 """Exercise the packaged application with its bundled Python."""
 
-import sysconfig
+import csv
 import sys
+import sysconfig
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,7 +16,8 @@ from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QApplication
 
 from OES_toolbox.exporters import FileExport
-from OES_toolbox.bands import integrate_band
+from OES_toolbox.bands import BandMeasurement, integrate_band
+from OES_toolbox.batch_bands import export_folder_bands
 from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, HAS_PYARROW, FileLoader
 from OES_toolbox.molecules import model_for_fit
 from OES_toolbox.toolbox import Window, about_dialog
@@ -61,6 +63,18 @@ def main():
     axis = np.arange(500, 509)
     intensity = axis - 500 + np.where((503 <= axis) & (axis <= 505), 4, 0)
     assert integrate_band(axis, intensity, 503, 505, continuum_width=2, continuum_gap=1) == 8
+    with TemporaryDirectory() as directory:
+        folder = Path(directory)
+        spectrum = np.column_stack((axis, [0, 4, 0, 0, 2, 0, 0, 0, 0]))
+        for name in ("first.csv", "second.csv"):
+            np.savetxt(folder / name, spectrum, fmt="%.1f", delimiter=",")
+        target = folder / "bands.csv"
+        settings = BandMeasurement((500, 502), (503, 505))
+        assert export_folder_bands(folder, target, settings,
+                                   progress=lambda *_: None, cancelled=lambda: False) == (2, 2, 0)
+        with target.open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        assert [(row["File"], row["A/B"]) for row in rows] == [("first.csv", "2.0"), ("second.csv", "2.0")]
 
     fixtures = Path(__file__).with_name("test_files")
     for name in ("Andor_kinetic.sif", "Horiba.txt", "avasoft8_demo.RAW8"):
