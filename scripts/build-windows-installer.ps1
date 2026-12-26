@@ -31,7 +31,7 @@ try {
 
 if (!$Compiler) {
     $innoSetup = Join-Path $work.FullName 'innosetup-6.7.4.exe'
-    Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $innoSetup
+    Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe' -OutFile $innoSetup -MaximumRetryCount 4 -RetryIntervalSec 3
     if ((Get-FileHash -LiteralPath $innoSetup -Algorithm SHA256).Hash -ne 'a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c') {
         throw 'Inno Setup download checksum mismatch.'
     }
@@ -50,7 +50,7 @@ $languages = [ordered]@{
 }
 foreach ($language in $languages.GetEnumerator()) {
     $translation = Join-Path $work.FullName $language.Key
-    Invoke-WebRequest "https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_4/Files/Languages/Unofficial/$($language.Key)" -OutFile $translation
+    Invoke-WebRequest "https://raw.githubusercontent.com/jrsoftware/issrc/is-6_7_4/Files/Languages/Unofficial/$($language.Key)" -OutFile $translation -MaximumRetryCount 4 -RetryIntervalSec 3
     if ((Get-FileHash -LiteralPath $translation -Algorithm SHA256).Hash -ne $language.Value) {
         throw "Inno Setup translation checksum mismatch for $($language.Key)."
     }
