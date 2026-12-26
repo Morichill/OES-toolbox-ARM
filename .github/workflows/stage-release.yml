@@ -1,97 +1,13 @@
-name: Stage desktop release
+name: Verify published macOS 1.2.0 installer
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: Installer version, for example 1.2.0
-        required: true
-        type: string
-      windows_run:
-        description: Successful Windows installer workflow run ID
-        required: true
-        type: string
-      unix_run:
-        description: Successful macOS and Linux package workflow run ID
-        required: true
-        type: string
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
-  stage:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      actions: read
-      contents: write
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
-    steps:
-      - name: Verify build provenance
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          WINDOWS_RUN: ${{ inputs.windows_run }}
-          UNIX_RUN: ${{ inputs.unix_run }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$WINDOWS_RUN" =~ ^[0-9]+$ && "$UNIX_RUN" =~ ^[0-9]+$ ]]
-          checked_sha() {
-            gh api "repos/$REPO/actions/runs/$1" | jq -er --arg repo "$REPO" --arg path "$2" '
-              select(.conclusion == "success" and .event == "push" and .head_branch == "main"
-                and .head_repository.full_name == $repo and .path == $path) | .head_sha'
-          }
-          windows_sha=$(checked_sha "$WINDOWS_RUN" .github/workflows/windows-arm64.yml)
-          unix_sha=$(checked_sha "$UNIX_RUN" .github/workflows/unix-packages.yml)
-          [[ "$windows_sha" == "$unix_sha" ]]
-          echo "sha=$windows_sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.windows_run }}
-          github-token: ${{ github.token }}
-          pattern: OES-toolbox-Windows-*-Installer
-          merge-multiple: true
-          path: release
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.unix_run }}
-          github-token: ${{ github.token }}
-          pattern: OES-toolbox-*
-          merge-multiple: true
-          path: release
-      - name: Stage installers and SHA-256 manifest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-          SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        working-directory: release
-        run: |
-          set -euo pipefail
-          files=(
-            OES-Toolbox-Windows-x64-Setup.exe OES-Toolbox-Windows-ARM64-Setup.exe
-            "oes-toolbox_${VERSION}_amd64.deb" "oes-toolbox_${VERSION}_arm64.deb"
-            OES-Toolbox-macOS-x86_64.dmg OES-Toolbox-macOS-arm64.dmg
-          )
-          sha256sum --check OES-Toolbox-Windows-{x64,ARM64}-Setup.exe.sha256
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
-          tag="v$VERSION"
-          if release_json=$(gh release view "$tag" --json isDraft,targetCommitish); then
-            jq -e --arg sha "$SOURCE_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release_json"
-          else
-            gh release create "$tag" --draft --target "$SOURCE_SHA" --title "OES Toolbox $VERSION" --notes 'Desktop installers and SHA-256 checksums.'
-          fi
-          gh release upload "$tag" --clobber "${files[@]}" SHA256SUMS.txt
-
-  apple-silicon:
-    needs: stage
+  verify:
     strategy:
       fail-fast: false
       matrix:
@@ -101,38 +17,71 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.stage.outputs.source_sha }}
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.unix_run }}
-          github-token: ${{ github.token }}
-          name: OES-toolbox-macOS-ARM64
-          path: disk-image
-      - name: Install and launch the release DMG on Apple Silicon
-        env:
-          VERSION: ${{ inputs.version }}
+          ref: ff469ae5f59d36f3e2170547b99a5b52ed9ef401
+          persist-credentials: false
+      - name: Download and verify the public release disk image
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/v1.2.0"
+          asset="OES-Toolbox-macOS-arm64.dmg"
+          cd "$RUNNER_TEMP"
+          curl --fail --show-error --silent --location --retry 4 --remote-name "$url/$asset"
+          curl --fail --show-error --silent --location --retry 4 --remote-name "$url/SHA256SUMS.txt"
+          shasum -a 256 "$asset"
+          grep -Fx "b94bc539afd60a3d9f7aeb958c3a50fdd57e321bf0826373a695cedd22919570  $asset" SHA256SUMS.txt > arm64.sha256
+          shasum -a 256 --check arm64.sha256
+          hdiutil verify "$asset"
+      - name: Install from the verified DMG
+        run: |
+          set -euo pipefail
           mount="$RUNNER_TEMP/oes-release-volume"
-          installed="$RUNNER_TEMP/Applications/OES Toolbox.app"
-          log="$RUNNER_TEMP/oes-launch.log"
+          installed="$HOME/Applications/OES Toolbox.app"
           mkdir -p "$mount" "$(dirname "$installed")"
-          hdiutil verify disk-image/OES-Toolbox-macOS-arm64.dmg
-          hdiutil attach -nobrowse -readonly -mountpoint "$mount" disk-image/OES-Toolbox-macOS-arm64.dmg
+          test ! -e "$installed"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$RUNNER_TEMP/OES-Toolbox-macOS-arm64.dmg"
           trap 'hdiutil detach "$mount"' EXIT
+          test "$(readlink "$mount/Applications")" = /Applications
           ditto "$mount/OES Toolbox.app" "$installed"
-          codesign --verify --deep --strict "$installed"
-          runtime="$installed/Contents/Resources/runtime/bin/python3"
+          codesign --verify --deep --strict --verbose "$installed"
+          test "$(plutil -extract CFBundleShortVersionString raw "$installed/Contents/Info.plist")" = 1.2.0
+      - name: Launch installed app and exercise the GUI on Cocoa
+        run: |
+          set -euo pipefail
+          app="$HOME/Applications/OES Toolbox.app"
+          runtime="$app/Contents/Resources/runtime/bin/python3"
           "$runtime" -I -c 'import platform; assert platform.machine() == "arm64"; print(platform.platform())'
-          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64 "$VERSION"
-          QT_QPA_PLATFORM=cocoa "$installed/Contents/MacOS/oes-toolbox" --show-help > "$log" 2>&1 &
-          app_pid=$!
-          sleep 12
-          if ! kill -0 "$app_pid"; then
-            cat "$log"
-            exit 1
-          fi
+          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64 1.2.0
+          log="$RUNNER_TEMP/oes-launch.log"
+          open -n -W --stdout "$log" --stderr "$log" "$app" --args --show-help &
+          open_pid=$!
+          trap 'cat "$log" 2>/dev/null || true' EXIT
+          pattern='[p]ython3(\.[0-9]+)? -I -m OES_toolbox --show-help'
+          app_pid=
+          for attempt in {1..20}; do
+            kill -0 "$open_pid"
+            if app_pid=$(pgrep -f "$pattern"); then
+              break
+            fi
+            sleep 1
+          done
+          test -n "$app_pid"
+          sleep 5
+          kill -0 "$open_pid"
+          kill -0 "$app_pid"
+          ps -p "$app_pid" -o command=
           kill "$app_pid"
-          wait "$app_pid" || true
-          echo 'Installed Apple Silicon application and help launched using Cocoa.'
+          wait "$open_pid"
+          echo "Published v1.2.0 ARM64 DMG installed and launched through Launch Services."
+      - name: Record Gatekeeper assessment
+        if: always()
+        run: |
+          app="$HOME/Applications/OES Toolbox.app"
+          if test -d "$app"; then
+            if ! spctl --assess --type execute --verbose=4 "$app"; then
+              echo "Gatekeeper assessment did not accept the bundle."
+            fi
+          fi
+
