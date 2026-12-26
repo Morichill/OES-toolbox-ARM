@@ -8,7 +8,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$previousVersion = $env:SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OES_TOOLBOX
 Push-Location (Join-Path $PSScriptRoot '..')
 try {
     $platform = if ($Architecture -eq 'ARM64') { 'win-arm64' } else { 'win-amd64' }
@@ -24,8 +23,16 @@ try {
     Expand-Archive -LiteralPath $runtimeZip -DestinationPath $runtimePath
 
     $packages = Join-Path $runtimePath 'Lib/site-packages'
-    $env:SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OES_TOOLBOX = $AppVersion
-    python -m pip install --target $packages --only-binary=:all: --no-binary=pyerfa,sif-parser .
+    $wheelDir = Join-Path $buildPath 'wheel'
+    $previousVersion = $env:SETUPTOOLS_SCM_PRETEND_VERSION
+    try {
+        $env:SETUPTOOLS_SCM_PRETEND_VERSION = $AppVersion
+        python -m pip wheel --no-deps --wheel-dir $wheelDir .
+    } finally {
+        $env:SETUPTOOLS_SCM_PRETEND_VERSION = $previousVersion
+    }
+    $wheel = Join-Path $wheelDir "oes_toolbox-$AppVersion-py3-none-any.whl"
+    python -m pip install --target $packages --only-binary=:all: --no-binary=pyerfa,sif-parser $wheel
     $pathConfig = Get-ChildItem -LiteralPath $runtimePath -Filter 'python*._pth'
     Add-Content -LiteralPath $pathConfig.FullName -Value 'Lib\site-packages'
 
@@ -42,6 +49,5 @@ start "" "%~dp0runtime\pythonw.exe" "%~dp0OES-toolbox.py"
     Compress-Archive -LiteralPath $app.FullName -DestinationPath $output -Force
     Write-Output $output
 } finally {
-    $env:SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OES_TOOLBOX = $previousVersion
     Pop-Location
 }

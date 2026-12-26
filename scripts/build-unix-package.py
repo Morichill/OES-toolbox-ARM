@@ -22,13 +22,22 @@ MAC_ARM_PYTHON = "cpython-3.13.12+20260303-aarch64-apple-darwin-install_only.tar
 MAC_ARM_PYTHON_SHA256 = "267592285674e21982d84f2cd0b56e13e63ce60c3e85ffb0d67a842edaf5b5e9"
 
 
+def build_project_wheel(directory, version):
+    build_env = {**os.environ, "SETUPTOOLS_SCM_PRETEND_VERSION": version}
+    subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", directory, REPO],
+                   env=build_env, check=True)
+    return directory / f"oes_toolbox-{version}-py3-none-any.whl"
+
+
 def prepare_runtime(destination, version):
     runtime = destination / "runtime"
     shutil.copytree(sys.base_prefix, runtime, symlinks=True, ignore=shutil.ignore_patterns("__pycache__"))
     interpreter = runtime / "bin/python3"
     packages = runtime / f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages"
-    subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:", "--no-binary=sif-parser",
-                    "--target", packages, REPO], check=True)
+    with tempfile.TemporaryDirectory(prefix="oes-wheel-") as temp:
+        wheel = build_project_wheel(Path(temp), version)
+        subprocess.run([sys.executable, "-m", "pip", "install", "--only-binary=:all:", "--no-binary=sif-parser",
+                        "--target", packages, wheel], check=True)
     shutil.copyfile(REPO / "LICENSE", destination / "LICENSE")
     subprocess.run([interpreter, "-I", REPO / "tests/smoke_desktop.py", platform.machine(), version], check=True)
 
@@ -49,8 +58,9 @@ def prepare_macos_arm_runtime(destination, version):
         (destination / "python").rename(runtime)
 
         wheels = scratch / "wheels"
+        build_project_wheel(wheels, version)
         subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "--wheel-dir", wheels,
-                        REPO, "sif-parser>=0.3.5"], check=True)
+                        "sif-parser>=0.3.5"], check=True)
         pure_wheels = sorted(wheels.glob("*-none-any.whl"))
         if len(pure_wheels) != 2 or len(list(wheels.glob("*.whl"))) != 2:
             raise RuntimeError("Both locally built wheels must be architecture-independent")
@@ -175,7 +185,6 @@ def main():
             (args.mac_arch == machine or (machine == "x86_64" and args.mac_arch == "arm64"))):
         parser.error("An ARM64 Mac package can be built on Intel Mac; other cross builds are unsupported.")
     DIST.mkdir(exist_ok=True)
-    os.environ["SETUPTOOLS_SCM_PRETEND_VERSION_FOR_OES_TOOLBOX"] = args.version
     with tempfile.TemporaryDirectory(prefix="oes-toolbox-") as stage:
         root = Path(stage)
         root.chmod(0o755)
