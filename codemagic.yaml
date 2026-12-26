@@ -1,0 +1,22 @@
+workflows:
+  check-signing-layout-v120:
+    name: Preflight the macOS ARM64 signing layout
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    scripts:
+      - name: Verify the original DMG, re-sign locally, and launch the app
+        script: bash scripts/notarize-macos-arm64-v120.sh preflight
+
+  notarize-macos-arm64-v120:
+    name: Sign, notarize, and verify the macOS ARM64 DMG
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - oes_apple_notarization
+    scripts:
+      - name: Sign, notarize, staple, and test the distribution image
+        script: bash scripts/notarize-macos-arm64-v120.sh release
+    artifacts:
+      - notarized/OES-Toolbox-macOS-arm64-notarized.dmg
+      - notarized/OES-Toolbox-macOS-arm64-notarized.dmg.sha256
