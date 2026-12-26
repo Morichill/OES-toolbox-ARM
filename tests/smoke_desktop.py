@@ -19,6 +19,7 @@ from OES_toolbox.exporters import FileExport
 from OES_toolbox.bands import BandMeasurement, integrate_band
 from OES_toolbox.batch_bands import export_folder_bands
 from OES_toolbox.file_handling import COLUMN_LEVEL_NAMES, HAS_PYARROW, FileLoader
+from OES_toolbox.line_fitting import fit_emission_line
 from OES_toolbox.molecules import model_for_fit
 from OES_toolbox.toolbox import Window, about_dialog
 from OES_toolbox.i18n import LANGUAGES, install_language, load_catalog
@@ -59,6 +60,11 @@ def main():
         localized.help_viewer.close()
         localized.close()
     install_language(app, "en")
+    wavelengths = np.linspace(640, 660, 101)
+    offset = wavelengths - 650.25
+    fitted = fit_emission_line(wavelengths, 5 + 0.1 * offset + 10 / (1 + offset**2), 644, 656, "lorentzian")
+    assert fitted is not None
+    np.testing.assert_allclose((fitted.center, fitted.height, fitted.fwhm), (650.25, 10, 2), rtol=0, atol=1e-6)
     assert integrate_band([500, 501, 503], [0, 4, 0], 500, 503) == 6
     axis = np.arange(500, 509)
     intensity = axis - 500 + np.where((503 <= axis) & (axis <= 505), 4, 0)

@@ -34,7 +34,9 @@ from OES_toolbox.file_handling import FileLoader
 from OES_toolbox.exporters import FileExport, OESMatplotlibExporter
 from OES_toolbox.i18n import add_language_menu, tr
 from OES_toolbox.help_viewer import HelpViewer
-from OES_toolbox.spectral_tools import show_band_integration, show_batch_band_integration, show_spectral_peaks
+from OES_toolbox.spectral_tools import (
+    show_band_integration, show_batch_band_integration, show_line_fit, show_spectral_peaks,
+)
 
 from importlib.metadata import metadata
 scipy = lazy_import("scipy")
@@ -105,6 +107,7 @@ class Window(QMainWindow):
         tools_menu = QMenu(tr("Tools"), self)
         self.menuBar().insertMenu(self.menuAbout.menuAction(), tools_menu)
         tools_menu.addAction(tr("Find spectral peaks…"), lambda: show_spectral_peaks(self))
+        tools_menu.addAction(tr("Fit an emission line…"), lambda: show_line_fit(self))
         tools_menu.addAction(tr("Integrate spectral bands…"), lambda: show_band_integration(self))
         tools_menu.addAction(tr("Batch integrate spectral bands…"), lambda: show_batch_band_integration(self))
         self.roaming_path = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)

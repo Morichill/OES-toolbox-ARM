@@ -4,14 +4,16 @@ import csv
 from pathlib import Path
 
 import numpy as np
+import pyqtgraph as pg
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout,
                              QGroupBox, QHeaderView, QInputDialog, QLabel, QMessageBox, QProgressBar, QTableWidget,
-                             QTableWidgetItem, QVBoxLayout)
+                             QTableWidgetItem, QVBoxLayout, QWidget)
 
 from OES_toolbox.bands import BandMeasurement
 from OES_toolbox.batch_bands import BatchOutputIsSource, export_folder_bands
 from OES_toolbox.i18n import tr
+from OES_toolbox.line_fitting import fit_emission_line
 from OES_toolbox.peaks import measure_peaks
 
 
@@ -48,10 +50,10 @@ def show_spectral_peaks(window):
     show_results(window, title, headers, rows, tr("Export peak list…"), "peaks.csv", sort_column=1)
 
 
-def show_results(window, title, headers, rows, export_title, filename, *, sort_column=0, note=""):
+def show_results(window, title, headers, rows, export_title, filename, *, sort_column=0, note="", preview=None):
     dialog = QDialog(window)
     dialog.setWindowTitle(title)
-    dialog.resize(850, 420)
+    dialog.resize(850, 700 if preview is not None else 420)
     table = QTableWidget(len(rows), len(headers), dialog)
     table.setHorizontalHeaderLabels([tr(header) for header in headers])
     table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -90,9 +92,115 @@ def show_results(window, title, headers, rows, export_title, filename, *, sort_c
         explanation = QLabel(note, dialog)
         explanation.setWordWrap(True)
         layout.addWidget(explanation)
-    layout.addWidget(table)
+    if preview is not None:
+        layout.addWidget(preview, 4)
+    layout.addWidget(table, 1)
     layout.addWidget(buttons)
     dialog.exec()
+
+
+class LineFitDialog(QDialog):
+    def __init__(self, window, spectra):
+        super().__init__(window)
+        self.setWindowTitle(tr("Emission line fit"))
+        self.spectra = spectra
+        self.view_limits = window.specplot.viewRange()[0]
+        self.spectrum = QComboBox(self)
+        self.spectrum.addItems([name for name, _, _ in spectra])
+        self.model = QComboBox(self)
+        self.model.addItem(tr("Gaussian"), "gaussian")
+        self.model.addItem(tr("Lorentzian"), "lorentzian")
+        self.lower, self.upper = QDoubleSpinBox(self), QDoubleSpinBox(self)
+        for field in (self.lower, self.upper):
+            field.setDecimals(6)
+            field.setRange(-1e9, 1e9)
+
+        form = QFormLayout()
+        form.addRow(tr("Spectrum"), self.spectrum)
+        form.addRow(tr("Line profile"), self.model)
+        form.addRow(tr("From [nm]"), self.lower)
+        form.addRow(tr("To [nm]"), self.upper)
+        self.spectrum.currentIndexChanged.connect(self.update_limits)
+        self.update_limits(0)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        hint = QLabel(tr("Choose an interval around one isolated emission line with baseline visible on both sides."), self)
+        hint.setWordWrap(True)
+        layout = QVBoxLayout(self)
+        layout.addWidget(hint)
+        layout.addLayout(form)
+        layout.addWidget(buttons)
+
+    def update_limits(self, index):
+        x = self.spectra[index][1]
+        finite = x[np.isfinite(x)]
+        lower, upper = np.min(finite), np.max(finite)
+        visible_low, visible_high = self.view_limits
+        start, end = max(lower, visible_low), min(upper, visible_high)
+        if start >= end:
+            start, end = lower, upper
+        # Round inward at the precision displayed by the controls.
+        precision = 10 ** self.lower.decimals()
+        self.lower.setValue(np.ceil(start * precision) / precision)
+        self.upper.setValue(np.floor(end * precision) / precision)
+
+    def accept(self):
+        lower, upper = self.lower.value(), self.upper.value()
+        if lower >= upper:
+            QMessageBox.warning(self, self.windowTitle(), tr("Set the upper wavelength limit above the lower limit."))
+            return
+        name, x, y = self.spectra[self.spectrum.currentIndex()]
+        fit = fit_emission_line(x, y, lower, upper, self.model.currentData())
+        if fit is None:
+            QMessageBox.warning(self, self.windowTitle(), tr("The interval does not contain a resolved emission line. "
+                                                             "Check the data and adjust the wavelength limits."))
+            return
+        self.result_row = (name, fit.model.title(), lower, upper, fit.center, fit.height, fit.fwhm, fit.area,
+                           fit.baseline_at_center, fit.baseline_slope, fit.rmse)
+        self.fit = fit
+        super().accept()
+
+
+def show_line_fit(window):
+    title = tr("Emission line fit")
+    spectra = measured_spectra(window, title)
+    if not spectra:
+        return
+    settings = LineFitDialog(window, spectra)
+    if settings.exec() != QDialog.DialogCode.Accepted:
+        return
+
+    fit = settings.fit
+    x = fit.wavelength
+    model_x = np.linspace(x[0], x[-1], 500)
+    panel = QWidget()
+    layout = QVBoxLayout(panel)
+    layout.setContentsMargins(0, 0, 0, 0)
+    graph = pg.PlotWidget(panel)
+    graph.setLabel("left", tr("intensity"))
+    graph.addLegend()
+    graph.plot(x, fit.intensity, pen=None, symbol="o", symbolSize=4, symbolBrush="#364152",
+               symbolPen=None, name=tr("Measured data"))
+    graph.plot(model_x, fit.evaluate(model_x), pen=pg.mkPen("#1768a6", width=2), name=tr("Fitted profile"))
+    graph.plot(model_x, fit.baseline(model_x), pen=pg.mkPen("#767676", style=Qt.PenStyle.DashLine),
+               name=tr("Linear baseline"))
+    residuals = pg.PlotWidget(panel)
+    residuals.setLabel("left", tr("Residual"))
+    residuals.setLabel("bottom", tr("wavelength / nm"))
+    # Align the independent y axes before linking the wavelength ranges.
+    for chart in (graph, residuals):
+        chart.getAxis("left").setWidth(85)
+    residuals.setXLink(graph)
+    residuals.addLine(y=0, pen=pg.mkPen("#767676", style=Qt.PenStyle.DashLine))
+    residuals.plot(x, fit.intensity - fit.evaluate(x), pen="#364152")
+    layout.addWidget(graph, 2)
+    layout.addWidget(residuals, 1)
+
+    headers = ("Spectrum", "Line profile", "From [nm]", "To [nm]", "Line center [nm]", "Peak height",
+               "FWHM [nm]", "Fitted area [intensity × nm]", "Baseline at center", "Baseline slope [intensity / nm]",
+               "RMSE")
+    show_results(window, title, headers, [settings.result_row], tr("Export line fit…"), "line-fit.csv", preview=panel)
 
 
 class BandDialog(QDialog):

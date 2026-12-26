@@ -165,6 +165,26 @@ Lower left|Слева внизу|Unten links|En bas à gauche|左下|左下|左�
 Lower right|Справа внизу|Unten rechts|En bas à droite|右下|右下|右下
 Select a plot as the export target.|Выберите график для экспорта.|Wählen Sie ein Diagramm als Exportziel.|Sélectionnez un graphique à exporter.|エクスポートするグラフを選択してください。|请选择要导出的图形。|請選擇要匯出的圖形。
 Find spectral peaks…|Найти спектральные пики…|Spektralpeaks suchen…|Détecter les pics spectraux…|スペクトルピークを検出…|检测光谱峰值…|檢測光譜峰值…
+Fit an emission line…|Подогнать профиль линии…|Emissionslinie anpassen…|Ajuster une raie d’émission…|発光線をフィット…|拟合发射谱线…|擬合發射譜線…
+Emission line fit|Подгонка профиля линии|Anpassung einer Emissionslinie|Ajustement d’une raie d’émission|発光線フィット|发射谱线拟合|發射譜線擬合
+Gaussian|Гауссов|Gaußprofil|Gaussien|ガウス型|高斯|高斯
+Lorentzian|Лоренцев|Lorentzprofil|Lorentzien|ローレンツ型|洛伦兹|羅倫茲
+Line profile|Профиль линии|Linienprofil|Profil de raie|線プロファイル|谱线轮廓|譜線輪廓
+Choose an interval around one isolated emission line with baseline visible on both sides.|Выберите интервал вокруг одной изолированной линии с видимой базовой линией по обе стороны.|Wählen Sie ein Intervall um eine isolierte Emissionslinie mit sichtbarer Basislinie auf beiden Seiten.|Choisissez un intervalle autour d’une raie d’émission isolée avec une ligne de base visible des deux côtés.|両側のベースラインが見えるように、孤立した発光線を一つ囲む範囲を選びます。|选择仅包含一条孤立发射谱线且两侧基线可见的区间。|選擇只包含一條孤立發射譜線且兩側基線可見的區間。
+Set the upper wavelength limit above the lower limit.|Верхняя граница длины волны должна быть больше нижней.|Die obere Wellenlängengrenze muss größer als die untere sein.|La borne supérieure de longueur d’onde doit dépasser la borne inférieure.|波長の上限は下限より大きくしてください。|波长上限必须大于下限。|波長上限必須大於下限。
+The interval does not contain a resolved emission line. Check the data and adjust the wavelength limits.|В интервале не удалось выделить разрешённую линию. Проверьте данные и измените границы по длине волны.|Im Intervall wurde keine aufgelöste Emissionslinie gefunden. Prüfen Sie die Daten und ändern Sie die Wellenlängengrenzen.|L’intervalle ne contient pas de raie d’émission résolue. Vérifiez les données et ajustez les bornes de longueur d’onde.|区間内に分解された発光線が見つかりません。データを確認し、波長の範囲を調整してください。|该区间中未找到可分辨的发射谱线。请检查数据并调整波长范围。|該區間中未找到可解析的發射譜線。請檢查資料並調整波長範圍。
+Measured data|Измеренные данные|Messdaten|Données mesurées|測定データ|测量数据|量測資料
+Fitted profile|Подогнанный профиль|Angepasstes Profil|Profil ajusté|フィットしたプロファイル|拟合轮廓|擬合輪廓
+Linear baseline|Линейная базовая линия|Lineare Basislinie|Ligne de base linéaire|直線ベースライン|线性基线|線性基線
+Residual|Остаток|Residuum|Résidu|残差|残差|殘差
+Line center [nm]|Центр линии [нм]|Linienzentrum [nm]|Centre de la raie [nm]|線の中心 [nm]|谱线中心 [nm]|譜線中心 [nm]
+Peak height|Высота пика над фоном|Peakhöhe über der Basislinie|Hauteur du pic au-dessus du fond|ベースラインからのピーク高さ|峰高|峰高
+FWHM [nm]|Ширина на полувысоте [нм]|Halbwertsbreite FWHM [nm]|Largeur à mi-hauteur [nm]|半値全幅 [nm]|半高全宽 [nm]|半高全寬 [nm]
+Fitted area [intensity × nm]|Площадь профиля [интенсивность × нм]|Angepasste Fläche [Intensität × nm]|Aire ajustée [intensité × nm]|フィット面積 [強度 × nm]|拟合面积 [强度 × nm]|擬合面積 [強度 × nm]
+Baseline at center|Базовая линия в центре|Basislinie im Zentrum|Ligne de base au centre|中心のベースライン強度|中心基线值|中心基線值
+Baseline slope [intensity / nm]|Наклон базовой линии [интенсивность / нм]|Steigung der Basislinie [Intensität / nm]|Pente de la ligne de base [intensité / nm]|ベースラインの傾き [強度 / nm]|基线斜率 [强度 / nm]|基線斜率 [強度 / nm]
+RMSE|СКО остатков|RMSE der Residuen|RMSE des résidus|残差の RMSE|残差均方根误差|殘差均方根誤差
+Export line fit…|Экспорт параметров линии…|Linienanpassung exportieren…|Exporter l’ajustement de la raie…|線フィットをエクスポート…|导出谱线拟合结果…|匯出譜線擬合結果…
 Spectral peaks|Спектральные пики|Spektralpeaks|Pics spectraux|スペクトルピーク|光谱峰值|光譜峰值
 Plot a measured spectrum first.|Сначала постройте график измеренного спектра.|Zeichnen Sie zuerst ein gemessenes Spektrum.|Tracez d’abord un spectre mesuré.|先に測定スペクトルを描画してください。|请先绘制测量光谱。|請先繪製測量光譜。
 Minimum prominence (% of each spectrum’s intensity range)|Минимальная выраженность пика (% диапазона интенсивности каждого спектра)|Mindestprominenz (% der Intensitätsspanne je Spektrum)|Proéminence minimale (% de la plage d’intensité de chaque spectre)|最低プロミネンス（各スペクトルの強度範囲に対する %）|最小峰显著度（各光谱强度范围的百分比）|最小峰顯著度（各光譜強度範圍的百分比）
