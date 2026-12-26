@@ -62,7 +62,10 @@ def prepare_macos_arm_runtime(destination):
     if not any(path.name.startswith("QtCore.") for path in binaries):
         raise RuntimeError("Apple Silicon runtime does not include PyQt6")
     for binary in binaries:
-        subprocess.run(["lipo", "-verify_arch", "arm64", binary], check=True)
+        subprocess.run(["lipo", binary, "-verify_arch", "arm64"], check=True)
+    help_files = {file.stem for file in (packages / "OES_toolbox/help").glob("*.md")}
+    if help_files != {"en", "ru", "de", "fr", "ja", "zh_CN", "zh_TW"}:
+        raise RuntimeError("The Apple Silicon runtime is missing bundled help translations")
 
 
 def create_launcher(path, runtime_dir):
