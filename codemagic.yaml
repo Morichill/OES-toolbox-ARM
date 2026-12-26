@@ -1,0 +1,79 @@
+workflows:
+  verify-v120-apple-silicon:
+    name: Verify published macOS 1.2.0 DMG on Apple Silicon
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    scripts:
+      - name: Verify download, install the app, and test Cocoa launch
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+
+          test "$(uname -m)" = arm64
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+
+          scratch=$(mktemp -d)
+          mount="$scratch/volume"
+          app="$HOME/Applications/OES Toolbox.app"
+          log="$scratch/launch.log"
+          mounted=0
+          app_pid=
+          cleanup() {
+            if [[ -n "$app_pid" ]]; then kill "$app_pid" 2>/dev/null || true; fi
+            if [[ "$mounted" = 1 ]]; then hdiutil detach "$mount" || true; fi
+            if [[ -f "$log" ]]; then cat "$log"; fi
+          }
+          trap cleanup EXIT
+
+          url=https://github.com/Morichill/OES-toolbox-ARM/releases/download/v1.2.0
+          asset=OES-Toolbox-macOS-arm64.dmg
+          curl --fail --show-error --silent --location --retry 4 -o "$scratch/$asset" "$url/$asset"
+          curl --fail --show-error --silent --location --retry 4 -o "$scratch/SHA256SUMS.txt" "$url/SHA256SUMS.txt"
+          (
+            cd "$scratch"
+            grep -Fx "b94bc539afd60a3d9f7aeb958c3a50fdd57e321bf0826373a695cedd22919570  $asset" SHA256SUMS.txt > arm64.sha256
+            shasum -a 256 --check arm64.sha256
+            shasum -a 256 "$asset"
+          )
+          hdiutil verify "$scratch/$asset"
+
+          mkdir -p "$mount" "$(dirname "$app")"
+          test ! -e "$app"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$scratch/$asset"
+          mounted=1
+          test "$(readlink "$mount/Applications")" = /Applications
+          ditto "$mount/OES Toolbox.app" "$app"
+          hdiutil detach "$mount"
+          mounted=0
+          codesign --verify --deep --strict --verbose "$app"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = 1.2.0
+          echo "Installed the verified DMG bundle in the user's Applications folder."
+
+          if spctl --assess --type execute --verbose=4 "$app"; then
+            echo "Gatekeeper assessment accepted the installed bundle."
+          else
+            echo "Gatekeeper assessment did not accept the installed bundle."
+          fi
+          runtime="$app/Contents/Resources/runtime/bin/python3"
+          "$runtime" -I -c 'import platform; assert platform.machine() == "arm64"; print(platform.platform())'
+          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64 1.2.0
+          echo "Cocoa window, localized help, and spectrum smoke checks passed."
+
+          open -n -W --stdout "$log" --stderr "$log" "$app" --args --show-help &
+          open_pid=$!
+          for attempt in {1..20}; do
+            kill -0 "$open_pid"
+            if app_pid=$(pgrep -f '[-]I -m OES_toolbox --show-help'); then break; fi
+            sleep 1
+          done
+          test -n "$app_pid"
+          sleep 5
+          kill -0 "$open_pid"
+          kill -0 "$app_pid"
+          ps -p "$app_pid" -o command=
+          kill "$app_pid"
+          wait "$open_pid"
+          app_pid=
+          echo "Published v1.2.0 ARM64 DMG installed and launched through Launch Services."
+
