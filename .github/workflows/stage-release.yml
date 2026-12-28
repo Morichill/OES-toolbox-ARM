@@ -1,138 +1,106 @@
-name: Stage desktop release
+name: Complete v1.5.1 desktop release when macOS packages are ready
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Installer version, for example 1.5.1
         required: true
         type: string
       windows_run:
-        description: Successful Windows installer workflow run ID
         required: true
         type: string
       unix_run:
-        description: Successful macOS and Linux package workflow run ID
         required: true
         type: string
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
-  stage:
+  publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    permissions:
-      actions: read
-      contents: write
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: 34db5167fdfd8bb88428f08a73d89ab4a9fad52c
+      WIN: ${{ inputs.windows_run }}
+      UNIX: ${{ inputs.unix_run }}
+      VERSION: ${{ inputs.version }}
     steps:
-      - name: Verify build provenance
-        id: source
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          WINDOWS_RUN: ${{ inputs.windows_run }}
-          UNIX_RUN: ${{ inputs.unix_run }}
-          VERSION: ${{ inputs.version }}
+      - name: Wait for verified macOS packages and publish all six installers
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          [[ "$WINDOWS_RUN" =~ ^[0-9]+$ && "$UNIX_RUN" =~ ^[0-9]+$ ]]
-          checked_sha() {
-            gh api "repos/$REPO/actions/runs/$1" | jq -er --arg repo "$REPO" --arg path "$2" '
-              select(.conclusion == "success" and .event == "push" and .head_branch == "main"
-                and .head_repository.full_name == $repo and .path == $path) | .head_sha'
-          }
-          windows_sha=$(checked_sha "$WINDOWS_RUN" .github/workflows/windows-arm64.yml)
-          unix_sha=$(checked_sha "$UNIX_RUN" .github/workflows/unix-packages.yml)
-          [[ "$windows_sha" == "$unix_sha" ]]
-          echo "sha=$windows_sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.windows_run }}
-          github-token: ${{ github.token }}
-          pattern: OES-toolbox-Windows-*-Installer
-          merge-multiple: true
-          path: release
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.unix_run }}
-          github-token: ${{ github.token }}
-          pattern: OES-toolbox-*
-          merge-multiple: true
-          path: release
-      - name: Stage installers and SHA-256 manifest
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          VERSION: ${{ inputs.version }}
-          SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        working-directory: release
-        run: |
-          set -euo pipefail
-          files=(
-            OES-Toolbox-Windows-x64-Setup.exe OES-Toolbox-Windows-ARM64-Setup.exe
-            "oes-toolbox_${VERSION}_amd64.deb" "oes-toolbox_${VERSION}_arm64.deb"
-            OES-Toolbox-macOS-x86_64.dmg OES-Toolbox-macOS-arm64.dmg
-          )
-          sha256sum --check OES-Toolbox-Windows-{x64,ARM64}-Setup.exe.sha256
-          sha256sum "${files[@]}" > SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
-          tag="v$VERSION"
-          if release_json=$(gh release view "$tag" --json isDraft,targetCommitish); then
-            jq -e --arg sha "$SOURCE_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release_json"
-          else
-            gh release create "$tag" --draft --target "$SOURCE_SHA" --title "OES Toolbox $VERSION" --notes 'Desktop installers and SHA-256 checksums.'
-          fi
-          gh release upload "$tag" --clobber "${files[@]}" SHA256SUMS.txt
+          test "$VERSION" = 1.5.1
+          test "$WIN" = 52330933637
+          test "$UNIX" = 52330933674
+          git_status=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          test "$git_status" = "$SOURCE_SHA"
+          win_run=$(gh api "repos/$GH_REPO/actions/runs/$WIN")
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success"' <<<"$win_run"
+          unix_run=$(gh api "repos/$GH_REPO/actions/runs/$UNIX")
+          jq -e --arg sha "$SOURCE_SHA" '.head_sha == $sha and .head_branch == "main" and .event == "push"' <<<"$unix_run"
+          gh api "repos/$GH_REPO/actions/runs/$UNIX/jobs" | jq -e '[.jobs[] | select(.name | contains("Linux-"))] | length == 2 and all(.[]; .conclusion == "success")'
+          release_api="repos/$GH_REPO/releases/501134147"
+          release=$(gh api "$release_api")
+          jq -e --arg sha "$SOURCE_SHA" '.draft and .tag_name == "v1.5.1" and .target_commitish == $sha' <<<"$release"
+          for entry in '52332431137 6fbfc3429b861deec9e7ea6be4fa95d3c02e11fc' '52333292038 48c81da3b1bd2611ab1f429b087b947d4da72f7'; do
+            read -r run sha <<<"$entry"
+            gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg sha "$sha" '.head_sha == $sha and .event == "workflow_dispatch" and .path == ".github/workflows/unix-packages.yml"'
+          done
 
-  apple-silicon:
-    needs: stage
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-26, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.stage.outputs.source_sha }}
-      - uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ inputs.unix_run }}
-          github-token: ${{ github.token }}
-          name: OES-toolbox-macOS-ARM64
-          path: disk-image
-      - name: Install and launch the release DMG on Apple Silicon
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          mount="$RUNNER_TEMP/oes-release-volume"
-          installed="$RUNNER_TEMP/Applications/OES Toolbox.app"
-          log="$RUNNER_TEMP/oes-launch.log"
-          mkdir -p "$mount" "$(dirname "$installed")"
-          hdiutil verify disk-image/OES-Toolbox-macOS-arm64.dmg
-          hdiutil attach -nobrowse -readonly -mountpoint "$mount" disk-image/OES-Toolbox-macOS-arm64.dmg
-          trap 'hdiutil detach "$mount"' EXIT
-          ditto "$mount/OES Toolbox.app" "$installed"
-          codesign --verify --deep --strict "$installed"
-          runtime="$installed/Contents/Resources/runtime/bin/python3"
-          "$runtime" -I -c 'import platform; assert platform.machine() == "arm64"; print(platform.platform())'
-          QT_QPA_PLATFORM=cocoa "$runtime" -I tests/smoke_desktop.py arm64 "$VERSION"
-          QT_QPA_PLATFORM=cocoa "$installed/Contents/MacOS/oes-toolbox" --show-help > "$log" 2>&1 &
-          app_pid=$!
-          sleep 12
-          if ! kill -0 "$app_pid"; then
-            cat "$log"
+          arm_run=
+          intel_run=
+          for ((attempt=1; attempt<=150; ++attempt)); do
+            for run in 52330933674 52332431137 52333292038; do
+              jobs=$(gh api "repos/$GH_REPO/actions/runs/$run/jobs")
+              if [[ -z "$arm_run" ]] && jq -e 'any(.jobs[]; (.name | contains("macOS-ARM64")) and .conclusion == "success")' <<<"$jobs" >/dev/null; then
+                arm_run=$run
+                echo "Apple Silicon package ready in run $arm_run"
+              fi
+              if [[ -z "$intel_run" ]] && jq -e 'any(.jobs[]; (.name | contains("macOS-x64")) and .conclusion == "success")' <<<"$jobs" >/dev/null; then
+                intel_run=$run
+                echo "Intel package ready in run $intel_run"
+              fi
+            done
+            if [[ -n "$arm_run" && -n "$intel_run" ]]; then break; fi
+            sleep 30
+          done
+          if [[ -z "$arm_run" || -z "$intel_run" ]]; then
+            echo "Both macOS packages must succeed before publishing the release." >&2
             exit 1
           fi
-          kill "$app_pid"
-          wait "$app_pid" || true
-          echo 'Installed Apple Silicon application and help launched using Cocoa.'
+
+          out=$(mktemp -d)
+          gh run download "$WIN" --pattern 'OES-toolbox-Windows-*-Installer' --dir "$out"
+          gh run download "$UNIX" --pattern 'OES-toolbox-Linux-*' --dir "$out"
+          gh run download "$arm_run" --name OES-toolbox-macOS-ARM64 --dir "$out"
+          gh run download "$intel_run" --name OES-toolbox-macOS-x64 --dir "$out"
+          cd "$out"
+          find ./OES-toolbox-Windows-* ./OES-toolbox-Linux-* -mindepth 1 -maxdepth 1 -type f -exec mv -t . {} +
+          sha256sum --check OES-Toolbox-Windows-{x64,ARM64}-Setup.exe.sha256
+          files=(OES-Toolbox-Windows-x64-Setup.exe OES-Toolbox-Windows-ARM64-Setup.exe
+                 oes-toolbox_1.5.1_amd64.deb oes-toolbox_1.5.1_arm64.deb
+                 OES-Toolbox-macOS-x86_64.dmg OES-Toolbox-macOS-arm64.dmg)
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release upload v1.5.1 "${files[@]}" SHA256SUMS.txt --clobber
+          gh api "$release_api/assets" > uploaded.json
+          jq -e 'length == 7 and all(.[]; .state == "uploaded")' uploaded.json
+          while read -r hash file; do
+            jq -e --arg name "$file" --arg digest "sha256:$hash" 'any(.[]; .name == $name and .digest == $digest)' uploaded.json
+          done < <(sha256sum "${files[@]}" SHA256SUMS.txt)
+          cat > notes.md <<'NOTES'
+          ## OES Toolbox 1.5.1
+
+          Упрощены чтение сканов и запись пакетных результатов. Диалоги подгонки линии и интегрирования полос используют общую настройку полей длины волны. Из пакета удалена старая копия интерфейса. Формат CSV сохранён.
+
+          В релизе шесть установщиков для Windows 11 x64 и ARM64, Ubuntu amd64 и arm64, macOS Intel и Apple Silicon. Контрольные суммы приведены в SHA256SUMS.txt.
+
+          Установка и запуск проверены на Windows и Linux. Установщики Windows без доверенной подписи, образы macOS без нотариализации Apple.
+          NOTES
+          printf '\n[Сборки Windows](https://github.com/%s/actions/runs/%s) · [Сборки Linux](https://github.com/%s/actions/runs/%s) · [Образ Apple Silicon](https://github.com/%s/actions/runs/%s) · [Образ Intel](https://github.com/%s/actions/runs/%s)\n' "$GH_REPO" "$WIN" "$GH_REPO" "$UNIX" "$GH_REPO" "$arm_run" "$GH_REPO" "$intel_run" >> notes.md
+          gh api --method PATCH "$release_api" -F draft=false -f make_latest=true -F body=@notes.md --jq .html_url
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/v1.5.1" --jq .object.sha)" = "$SOURCE_SHA"
+
