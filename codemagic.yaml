@@ -1,0 +1,36 @@
+workflows:
+  build-macos-v151:
+    name: Build and verify macOS 1.5.1 DMGs
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    scripts:
+      - name: Build Apple Silicon and Intel DMGs from the release source
+        script: |
+          #!/bin/bash
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          git checkout --detach 34db5167fdfd8bb88428f08a73d89ab4a9fad52c
+          scratch=$(mktemp -d)
+          python3 -m venv "$scratch/tools"
+          "$scratch/tools/bin/python" -m pip install uv==0.10.4
+          uv="$scratch/tools/bin/uv"
+          export QT_QPA_PLATFORM=offscreen
+          export UV_LINK_MODE=copy
+          for cpu in arm64 x86_64; do
+            if [[ "$cpu" = x86_64 ]]; then
+              arch -x86_64 /usr/bin/true
+            fi
+            "$uv" venv --managed-python --seed --python "cpython-3.13.12-macos-$([[ "$cpu" = arm64 ]] && echo aarch64 || echo x86_64)-none" "$scratch/$cpu"
+            python="$scratch/$cpu/bin/python"
+            "$python" -c 'import platform, sys; assert platform.machine() == sys.argv[1]' "$cpu"
+            "$python" -m pip install . pytest hypothesis
+            "$python" -m pytest -q
+            "$python" scripts/build-unix-package.py --mac-arch "$cpu" --version 1.5.1
+          done
+          (cd dist; shasum -a 256 OES-Toolbox-macOS-{arm64,x86_64}.dmg > macOS-SHA256SUMS.txt)
+    artifacts:
+      - dist/OES-Toolbox-macOS-*.dmg
+      - dist/macOS-SHA256SUMS.txt
+
