@@ -23,15 +23,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26-intel
+          - runner: macos-15-intel
             name: macOS-ARM64
             mac_arch: arm64
-          - runner: macos-26-intel
+          - runner: macos-15-intel
             name: macOS-x64
-          - runner: ubuntu-24.04
-            name: Linux-x64
-          - runner: ubuntu-24.04-arm
-            name: Linux-ARM64
     runs-on: ${{ matrix.mac_arch == 'arm64' && inputs.apple_silicon_runner != 'cross' && inputs.apple_silicon_runner || matrix.runner }}
     timeout-minutes: 30
     env:
@@ -41,6 +37,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: 34db5167fdfd8bb88428f08a73d89ab4a9fad52c
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: '0.10.4'
