@@ -45,7 +45,7 @@ jobs:
           release_api="repos/$GH_REPO/releases/501134147"
           release=$(gh api "$release_api")
           jq -e --arg sha "$SOURCE_SHA" '.draft and .tag_name == "v1.5.1" and .target_commitish == $sha' <<<"$release"
-          for entry in '52332431137 6fbfc3429b861deec9e7ea6be4fa95d3c02e11fc' '52333292038 48c81da3b1bd2611ab1f429b087b947d4da72f7'; do
+          for entry in '52332431137 6fbfc3429b861deec9e7ea6be4fa95d3c02e11fc' '52333292038 48c81da3b1bd2611ab3fad400c768056a7e3aee0'; do
             read -r run sha <<<"$entry"
             gh api "repos/$GH_REPO/actions/runs/$run" | jq -e --arg sha "$sha" '.head_sha == $sha and .event == "workflow_dispatch" and .path == ".github/workflows/unix-packages.yml"'
           done
