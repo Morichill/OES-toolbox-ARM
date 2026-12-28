@@ -26,7 +26,7 @@ Installed apps**. It installs for the current user without administrator access.
 | --- | --- |
 | Windows 11 ARM64 or x64 | Run the matching `OES-Toolbox-Windows-…-Setup.exe` from [Windows build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/windows-arm64.yml). |
 | macOS on Apple Silicon or Intel | Open the matching `.dmg` from [macOS and Linux build artifacts](https://github.com/Morichill/OES-toolbox-ARM/actions/workflows/unix-packages.yml) and drag OES Toolbox to Applications. CI images are ad-hoc signed. Trusted distribution outside the App Store requires Developer ID signing and notarization. |
-| Ubuntu 24.04 or another compatible Debian-based distribution with glibc 2.39+ | Install the matching `amd64` or `arm64` `.deb` from [GitHub Releases](https://github.com/Morichill/OES-toolbox-ARM/releases) with `sudo apt install ./oes-toolbox_1.5.0_amd64.deb` (substitute the actual filename). |
+| Ubuntu 24.04 or another compatible Debian-based distribution with glibc 2.39+ | Install the matching `amd64` or `arm64` `.deb` from [GitHub Releases](https://github.com/Morichill/OES-toolbox-ARM/releases) with `sudo apt install ./oes-toolbox_1.5.1_amd64.deb` (substitute the actual filename). |
 | Other supported desktop Linux distributions | Install this checkout with `pipx install .` using a supported native Python and the system Qt runtime libraries. Launch `OES-toolbox` from the terminal. |
 
 The built packages bundle Python and application dependencies. Linux also uses

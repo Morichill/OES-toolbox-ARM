@@ -16,12 +16,27 @@ class BatchOutputIsSource(ValueError):
 
 
 def _check_destination(folder, target):
-    if target.parent == folder and target.exists():
-        if not target.is_file():
+    if target.parent != folder or not target.exists():
+        return
+    if not target.is_file():
+        raise BatchOutputIsSource(target)
+    with target.open("rb") as handle:
+        if handle.read(len(REPORT_PREFIX)) != REPORT_PREFIX:
             raise BatchOutputIsSource(target)
-        with target.open("rb") as handle:
-            if handle.read(len(REPORT_PREFIX)) != REPORT_PREFIX:
-                raise BatchOutputIsSource(target)
+
+
+def _read_scans(path):
+    try:
+        datasets = FileLoader.open_any_spectrum(path)
+    except Exception:
+        FileLoader.logger.exception("Could not read spectrum file %s", path.name)
+        return
+    for dataset_index, dataset in enumerate(datasets, start=1):
+        intensities = dataset.y[:, None] if dataset.y.ndim == 1 else dataset.y
+        if intensities.ndim != 2 or not intensities.size:
+            continue
+        for scan, intensity in enumerate(intensities.T, start=1):
+            yield (path.name, dataset_index, dataset.name, scan), dataset.x, intensity
 
 
 def export_folder_bands(folder, target, settings, *, progress, cancelled):
@@ -45,26 +60,16 @@ def export_folder_bands(folder, target, settings, *, progress, cancelled):
                 if cancelled():
                     return None
                 progress(index, len(paths), path.name)
-                try:
-                    datasets = FileLoader.open_any_spectrum(path)
-                except Exception:
-                    FileLoader.logger.exception("Could not read spectrum file %s", path.name)
-                    datasets = []
                 file_scans = 0
-                for dataset_index, dataset in enumerate(datasets, start=1):
-                    spectra = dataset.y[:, None] if dataset.y.ndim == 1 else dataset.y
-                    if spectra.ndim != 2 or not spectra.size:
-                        continue
-                    for scan, intensity in enumerate(spectra.T, start=1):
-                        if cancelled():
-                            return None
-                        try:
-                            values, complete = settings.measure(dataset.x, intensity)
-                        except (TypeError, ValueError):
-                            values, complete = settings.result_row(None, None), False
-                        writer.writerow((path.name, dataset_index, dataset.name, scan, *values,
-                                         "ok" if complete else "incomplete"))
-                        file_scans += 1
+                for identifiers, wavelength, intensity in _read_scans(path):
+                    if cancelled():
+                        return None
+                    try:
+                        values, complete = settings.measure(wavelength, intensity)
+                    except (TypeError, ValueError):
+                        values, complete = settings.result_row(None, None), False
+                    writer.writerow((*identifiers, *values, "ok" if complete else "incomplete"))
+                    file_scans += 1
                 if not file_scans:
                     unreadable += 1
                     writer.writerow((path.name, None, None, None, *settings.result_row(None, None), "unreadable"))

@@ -99,6 +99,18 @@ def show_results(window, title, headers, rows, export_title, filename, *, sort_c
     dialog.exec()
 
 
+def _add_wavelength_fields(form, parent, lower=0, upper=0):
+    fields = []
+    for caption, value in (("From [nm]", lower), ("To [nm]", upper)):
+        field = QDoubleSpinBox(parent)
+        field.setDecimals(6)
+        field.setRange(-1e9, 1e9)
+        field.setValue(value)
+        form.addRow(tr(caption), field)
+        fields.append(field)
+    return tuple(fields)
+
+
 class LineFitDialog(QDialog):
     def __init__(self, window, spectra):
         super().__init__(window)
@@ -110,16 +122,10 @@ class LineFitDialog(QDialog):
         self.model = QComboBox(self)
         self.model.addItem(tr("Gaussian"), "gaussian")
         self.model.addItem(tr("Lorentzian"), "lorentzian")
-        self.lower, self.upper = QDoubleSpinBox(self), QDoubleSpinBox(self)
-        for field in (self.lower, self.upper):
-            field.setDecimals(6)
-            field.setRange(-1e9, 1e9)
-
         form = QFormLayout()
         form.addRow(tr("Spectrum"), self.spectrum)
         form.addRow(tr("Line profile"), self.model)
-        form.addRow(tr("From [nm]"), self.lower)
-        form.addRow(tr("To [nm]"), self.upper)
+        self.lower, self.upper = _add_wavelength_fields(form, self)
         self.spectrum.currentIndexChanged.connect(self.update_limits)
         self.update_limits(0)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
@@ -218,8 +224,9 @@ class BandDialog(QDialog):
         self.ratio = QCheckBox(tr("Compare to band B (A/B)"), self)
         layout.addWidget(self.ratio)
         self.band_b = self.add_band(layout, tr("Band B"), lower + 0.7 * span, lower + 0.8 * span)
-        self.band_b[0].parentWidget().setEnabled(False)
-        self.ratio.toggled.connect(self.band_b[0].parentWidget().setEnabled)
+        band_b_group = self.band_b[0].parentWidget()
+        band_b_group.setEnabled(False)
+        self.ratio.toggled.connect(band_b_group.setEnabled)
         self.ratio.setChecked(batch)
         baseline_form = QFormLayout()
         self.baseline = QComboBox(self)
@@ -250,16 +257,9 @@ class BandDialog(QDialog):
     def add_band(self, layout, label, lower, upper):
         group = QGroupBox(label, self)
         form = QFormLayout(group)
-        fields = []
-        for caption, value in ((tr("From [nm]"), lower), (tr("To [nm]"), upper)):
-            field = QDoubleSpinBox(group)
-            field.setDecimals(6)
-            field.setRange(-1e9, 1e9)
-            field.setValue(value)
-            form.addRow(caption, field)
-            fields.append(field)
+        fields = _add_wavelength_fields(form, group, lower, upper)
         layout.addWidget(group)
-        return tuple(fields)
+        return fields
 
     def accept(self):
         a = tuple(field.value() for field in self.band_a)

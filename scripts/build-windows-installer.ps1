@@ -3,7 +3,7 @@ param(
     [string] $Architecture = 'ARM64',
     [string] $PortableZip = "dist/OES-toolbox-Windows-$Architecture.zip",
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string] $AppVersion = '1.5.0',
+    [string] $AppVersion = '1.5.1',
     [string] $Compiler
 )
 
